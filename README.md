@@ -16,24 +16,24 @@ Toutes les images montrent la même installation, avec des valeurs d'exemple. La
 
 | Côte à côte | L'un sur l'autre |
 |:---:|:---:|
-| <img src="images/etages-cote.gif" alt="Par étages, Deye côte à côte" width="400"> | <img src="images/etages-pile.gif" alt="Par étages, Deye l'un sur l'autre" width="400"> |
+| <img src="images/etages-cote.gif" alt="Par étages, Deye côte à côte" width="380"> | <img src="images/etages-pile.gif" alt="Par étages, Deye l'un sur l'autre" width="380"> |
 | `layout: etages`<br>`inverter_layout: cote` | `layout: etages`<br>`inverter_layout: pile` |
 
 | Tuile unique | Rack |
 |:---:|:---:|
-| <img src="images/etages-fusion.gif" alt="Par étages, un seul tableau pour les deux Deye" width="400"> | <img src="images/etages-rack.gif" alt="Par étages, Deye en rack" width="400"> |
+| <img src="images/etages-fusion.gif" alt="Par étages, un seul tableau pour les deux Deye" width="380"> | <img src="images/etages-rack.gif" alt="Par étages, Deye en rack" width="380"> |
 | `layout: etages`<br>`inverter_layout: fusion` | `layout: etages`<br>`inverter_layout: rack` |
 
 ### Autres dispositions
 
 | Original | Face à face |
 |:---:|:---:|
-| <img src="images/original.gif" alt="Disposition originale" width="400"> | <img src="images/face.gif" alt="Deye face à face" width="400"> |
+| <img src="images/original.gif" alt="Disposition originale" width="380"> | <img src="images/face.gif" alt="Deye face à face" width="380"> |
 | `layout: original` | `layout: face` |
 
 | Verticale (téléphone) | Compacte |
 |:---:|:---:|
-| <img src="images/vertical.gif" alt="Disposition verticale" width="260"> | <img src="images/compact.gif" alt="Disposition compacte" width="400"> |
+| <img src="images/vertical.gif" alt="Disposition verticale" width="260"> | <img src="images/compact.gif" alt="Disposition compacte" width="380"> |
 | `layout: vertical` | `layout: compact` |
 
 ## Installation
