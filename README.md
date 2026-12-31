@@ -50,6 +50,10 @@ Dans la disposition par étages, le côté réseau et le côté maison se placen
 | <img src="images/vertical.gif" alt="Disposition verticale" width="260"> | <img src="images/compact.gif" alt="Disposition compacte" width="380"> |
 | `layout: vertical` | `layout: compact` |
 
+### Solaire dans les Deye
+
+`inverter_solar: true` ajoute la puissance PV à GRID, BAT et LOAD dans chaque onduleur, avec tous les contenus de tuile (barres, liste, jauge, ports) et tous les placements. Dans l'éditeur : **Valeurs et affichage > Afficher le solaire (PV) dans les Deye**.
+
 ## Répartition sous la maison
 
 La part du solaire, du réseau et de la batterie s'affiche en anneau autour de la maison (`ring`). Elle peut aussi s'afficher en dessous, avec les pourcentages, dans 8 designs :
