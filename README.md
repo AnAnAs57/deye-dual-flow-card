@@ -24,6 +24,20 @@ Toutes les images montrent la même installation, avec des valeurs d'exemple. La
 | <img src="images/etages-fusion.gif" alt="Par étages, un seul tableau pour les deux Deye" width="380"> | <img src="images/etages-rack.gif" alt="Par étages, Deye en rack" width="380"> |
 | `layout: etages`<br>`inverter_layout: fusion` | `layout: etages`<br>`inverter_layout: rack` |
 
+### Arrivée GRID et départ LOAD
+
+Dans la disposition par étages, le côté réseau et le côté maison se placent chacun **en haut**, **au milieu** (par défaut) ou **en bas** des onduleurs, soit 9 combinaisons. Le réglage fonctionne de 1 à 16 onduleurs et avec les quatre placements.
+
+| GRID en haut, LOAD en haut | GRID en haut, LOAD en bas |
+|:---:|:---:|
+| <img src="images/pos-haut-haut.gif" alt="GRID en haut, LOAD en haut" width="380"> | <img src="images/pos-haut-bas.gif" alt="GRID en haut, LOAD en bas" width="380"> |
+| `grid_position: haut`<br>`load_position: haut` | `grid_position: haut`<br>`load_position: bas` |
+
+| GRID en bas, LOAD en haut | GRID en bas, LOAD en bas |
+|:---:|:---:|
+| <img src="images/pos-bas-haut.gif" alt="GRID en bas, LOAD en haut" width="380"> | <img src="images/pos-bas-bas.gif" alt="GRID en bas, LOAD en bas" width="380"> |
+| `grid_position: bas`<br>`load_position: haut` | `grid_position: bas`<br>`load_position: bas` |
+
 ### Autres dispositions
 
 | Original | Face à face |
