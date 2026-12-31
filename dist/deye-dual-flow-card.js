@@ -1,6 +1,6 @@
-/* Deye Dual Flow Card — flux d'énergie de deux onduleurs Deye en parallèle. Licence MIT. */
+/* Deye Dual Flow Card — flux d'énergie de 1 à 16 onduleurs Deye en parallèle. Licence MIT. */
 (() => {
-const VERSION = '1.1.0', TYPE = 'deye-dual-flow-card';
+const VERSION = '1.2.0', TYPE = 'deye-dual-flow-card';
 const MDI = {
   "mdi:weather-sunny": "M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M3.36,17L5.12,13.23C5.26,14 5.53,14.78 5.95,15.5C6.37,16.24 6.91,16.86 7.5,17.37L3.36,17M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7M20.64,17L16.5,17.36C17.09,16.85 17.62,16.22 18.04,15.5C18.46,14.77 18.73,14 18.87,13.21L20.64,17M12,22L9.59,18.56C10.33,18.83 11.14,19 12,19C12.82,19 13.63,18.83 14.37,18.56L12,22Z",
   "mdi:weather-partly-cloudy": "M12.74,5.47C15.1,6.5 16.35,9.03 15.92,11.46C17.19,12.56 18,14.19 18,16V16.17C18.31,16.06 18.65,16 19,16A3,3 0 0,1 22,19A3,3 0 0,1 19,22H6A4,4 0 0,1 2,18A4,4 0 0,1 6,14H6.27C5,12.45 4.6,10.24 5.5,8.26C6.72,5.5 9.97,4.24 12.74,5.47M11.93,7.3C10.16,6.5 8.09,7.31 7.31,9.07C6.85,10.09 6.93,11.22 7.41,12.13C8.5,10.83 10.16,10 12,10C12.7,10 13.38,10.12 14,10.34C13.94,9.06 13.18,7.86 11.93,7.3M13.55,3.64C13,3.4 12.45,3.23 11.88,3.12L14.37,1.82L15.27,4.71C14.76,4.29 14.19,3.93 13.55,3.64M6.09,4.44C5.6,4.79 5.17,5.19 4.8,5.63L4.91,2.82L7.87,3.5C7.25,3.71 6.65,4.03 6.09,4.44M18,9.71C17.91,9.12 17.78,8.55 17.59,8L19.97,9.5L17.92,11.73C18.03,11.08 18.05,10.4 18,9.71M3.04,11.3C3.11,11.9 3.24,12.47 3.43,13L1.06,11.5L3.1,9.28C3,9.93 2.97,10.61 3.04,11.3M19,18H16V16A4,4 0 0,0 12,12A4,4 0 0,0 8,16H6A2,2 0 0,0 4,18A2,2 0 0,0 6,20H19A1,1 0 0,0 20,19A1,1 0 0,0 19,18Z",
@@ -41,9 +41,9 @@ const MDI = {
 
 /* ───────── Réglages d'origine ───────── */
 const RED = '#e5484d', GREEN = '#2e9e5b', AMBER = '#f59e0b', PINK = '#d6589f', SLATE = '#5b7fa6';
-const inverter = n => ({ name: `Deye 0${n}`, icon: 'mdi:current-ac', color: SLATE, rows: ['grid', 'battery', 'load'],
+const inverter = n => ({ name: `Deye ${String(n).padStart(2, '0')}`, icon: 'mdi:current-ac', color: SLATE, rows: ['grid', 'battery', 'load'],
   grid: '', load: '', output: '', battery: '', soc: '', pv: '', pv1: '', pv2: '', pv3: '', temperature: '', rated_power: 12000, grid_scale: 1, invert_grid: false, invert_battery: false,
-  solar: { name: `PV Deye 0${n}`, icon: 'mdi:solar-power', color: AMBER, color_icon: true, color_value: false },
+  solar: { name: `PV Deye ${String(n).padStart(2, '0')}`, icon: 'mdi:solar-power', color: AMBER, color_icon: true, color_value: false },
   generator: { entity: '', name: 'GEN', color: AMBER } });
 const DEFAULTS = {
   title: '', layout: 'original', design: 'classique', inverter_layout: 'cote', inverter_style: 'liste', flow_style: 'boules', solar_mode: 'total', load_source: 'calcul', clickable_entities: true,
@@ -76,10 +76,13 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const hex = c => Array.isArray(c) ? '#' + c.map(x => Math.round(x).toString(16).padStart(2, '0')).join('') : c || '';
 const rgb = h => /^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : undefined;
 const sum = (...v) => v.every(x => x == null) ? null : v.reduce((a, b) => a + (b || 0), 0);
+const total = (d, k) => sum(...d.map(x => x[k]));
 const neg = (v, on) => v == null || !on ? v : -v;
+/* Nombre d'onduleurs : le réglage, sinon la longueur de la liste, sinon 2. */
+const countOf = cfg => Math.min(16, Math.max(1, Math.round(+cfg?.inverter_count || (cfg?.inverters || []).length || 2)));
 const full = cfg => {
   const c = merge(DEFAULTS, cfg);
-  c.inverters = [0, 1].map(i => merge(DEFAULTS.inverters[i], (cfg.inverters || [])[i]));
+  c.inverter_count = countOf(cfg); c.inverters = Array.from({ length: c.inverter_count }, (_, i) => merge(inverter(i + 1), (cfg.inverters || [])[i]));
   c.devices = (cfg.devices || []).filter(Boolean).map(d => merge(DEVICE, d));
   c.buttons = (cfg.buttons || []).filter(Boolean); c.chips = (cfg.chips || []).filter(Boolean).map(d => merge(CHIP, d));
   return c;
@@ -206,6 +209,99 @@ const LAYOUTS = {
   }
 };
 
+/* ───────── 1 ou 3 à 16 onduleurs ─────────
+   Les onduleurs sont rangés en grille. Chaque liaison est décrite par son trajet complet depuis une même origine ;
+   branch() dessine une seule ligne commune tant que les trajets se suivent, puis une ligne par onduleur.
+   bus[clé] = numéros des onduleurs servis par une ligne commune. */
+const TABLE = rows => [['grid', 'g', 'GRID'], ['pv', 'p', 'PV'], ['output', 'o', 'AC'], ['battery', 'b', 'BAT'], ['load', 'l', 'LOAD']].filter(q => q[0] === 'pv' || (rows || []).includes(q[0]));
+const branch = (t, routes, e, bus, out) => { /* out : tracé orienté vers l'origine (LOAD, batterie) */
+  let n = 0;
+  const emit = (g, p) => { if (p.length < 2) return; const q = out ? [...p].reverse() : p; let d = `M${q[0][0]} ${q[0][1]}`; for (let i = 1; i < q.length; i++) d += (q[i][0] !== q[i - 1][0] ? 'H' + q[i][0] : 'V' + q[i][1]) + '@16'; if (g.length === 1) e[t + g[0].i] = d; else { const k = 'B' + t + n++; e[k] = d; bus[k] = g.map(x => x.i); } };
+  const walk = (P, g, path, last) => { for (;;) {
+    const by = {}; g.forEach(x => { while (x.q.length && x.q[0][0] === P[0] && x.q[0][1] === P[1]) x.q.shift(); const z = x.q[0], k = z ? Math.sign(z[0] - P[0]) + ',' + Math.sign(z[1] - P[1]) : 'fin'; (by[k] ||= []).push(x); });
+    const ks = Object.keys(by); if (ks.length > 1 || ks[0] === 'fin') { emit(g, path); if (ks.length > 1) ks.filter(k => k !== 'fin').forEach(k => walk(P, by[k], [P], null)); return; }
+    const [sx, sy] = ks[0].split(',').map(Number), step = Math.min(...g.map(x => Math.abs(x.q[0][0] - P[0]) + Math.abs(x.q[0][1] - P[1]))); P = [P[0] + sx * step, P[1] + sy * step];
+    if (last === ks[0]) path[path.length - 1] = P; else path.push(P); last = ks[0]; } };
+  const P = routes[0].q[0]; walk(P, routes, [P], null);
+};
+const many = a => {
+  const N = a.n, lay = a.lay, n = {}, e = {}, bus = {}, all = Array.from({ length: N }, (_, i) => i), arr = lay === 'etages' && N > 1 ? a.arr : 'cote', G0 = [], L0 = [], B0 = [];
+  const small = (k, x, y, w = 62) => n[k] = { x, y, k: 'small', w, rect: true };
+  /* Grille d'onduleurs : arrivée GRID d'un côté, départ LOAD de l'autre (mir inverse), batterie par en dessous. */
+  const field = ({ ids, cx, y0, cols, mir, pv = 'case', center }) => {
+    const rows = Math.ceil(ids.length / cols), one = cols === 1, s = mir ? -1 : 1, anyGen = ids.some(i => a.gen[i]), px = pv === 'haut' && anyGen ? 243 : 185, py = pv === 'case' ? 238 : 190, hw = (cols - 1) / 2 * px + 65;
+    const Tg = cx - s * (hw + 27), Tb = cx - s * (hw + 13), Tl = cx + s * (hw + 27), f = { hw, Tg, Tb, Tl, rows, last: y0 + (rows - 1) * py, at: {} };
+    ids.forEach((i, m) => { const w = Math.floor(m / cols), c = Math.min(cols, ids.length - w * cols), x = cx + (m % cols - (c - 1) / 2) * px, y = y0 + w * py, gen = a.gen[i]; f.at[i] = [x, y]; n['inv' + i] = { x, y, k: 'inv', r: 21 };
+      let gx = x - 42;
+      if (pv === 'case') { const o = gen ? 33 : 0; if (gen) gx = x; small('pv' + i, x - o, y - 111); e['pv' + i] = `M${x - o} ${y - 111}V${y}`; if (gen) { small('gen' + i, x + o, y - 111); e['gen' + i] = `M${x + o} ${y - 111}V${y}`; } }
+      f.g = f.g || {}; f.g[i] = one ? [[Tg, y], [x, y]] : [[Tg, y - 79], [gx, y - 79], [gx, y]];
+      (f.l ||= {})[i] = one ? [[Tl, y], [x, y]] : [[Tl, y + 79], [x + s * 34, y + 79], [x + s * 34, y]];
+      (f.b ||= {})[i] = Z => center && rows === 1 ? (one ? [[x, y]] : [[cx, y + 93], [x, y + 93], [x, y]]) : [[Tb, Z], [Tb, y + 93], [x, y + 93], [x, y]]; });
+    return f;
+  };
+  const wire = () => { branch('g', G0, e, bus); branch('l', L0, e, bus, true); branch('b', B0, e, bus, true); };
+  const left = (cx, G, S, bx) => { if (a.co2) { n.co2 = { x: cx, y: G - S, k: 'std', pos: 't' }; e.co2 = `M${cx} ${G - S}V${G}`; }
+    split(a.L, (i, up, d) => { const y = up ? G - S * (d + (a.co2 ? 1 : 0)) : G + S * d; n['L' + i] = { x: cx, y, k: 'std', pos: up ? 't' : 'b' }; e['L' + i] = `M${cx} ${G}H${bx}V${y}H${cx}`; }); };
+  const sale = (x, y) => { if (a.resale) { n.rpv = { x: x - 66, y, k: 'mini', pos: 'b' }; n.rac = { x: x + 66, y, k: 'mini', pos: 'b' }; e.sale = `M${x - 66} ${y}H${x + 66}`; } };
+  const S = a.tile ? 92 : 122;
+
+  if (lay === 'etages' || lay === 'original') {
+    const et = lay === 'etages', cx = et ? (a.tile ? 32 : 44) : (a.tile ? 50 : 64), M = et ? 184 : 204, X = M + 87; let G = 300, C, x1, bot, sy = 0;
+    if (arr === 'rack' || arr === 'fusion') {
+      const rack = arr === 'rack', w = rack ? 388 : 102 + 58 * a.tc, h = rack ? 63 * N - 8 : 70 + 24 * N; C = X + w / 2 + (rack ? 34 : 0); const top = G - h / 2; bot = G + h / 2 + (rack ? 34 : 0); x1 = C + w / 2 + (rack ? 34 : 0);
+      if (rack) n.group = { x: C, y: G, k: 'group', w: w + 68, h: h + 68, rx: 50, lx: C - w / 2 + 68 }; else n.duo = { x: C, y: G, k: 'table', w, h };
+      all.forEach(i => { const y = rack ? G + (i - (N - 1) / 2) * 63 : G; if (rack) n['inv' + i] = { x: C, y, k: 'inv', flat: true, r: 16, w }; const T = w / 2 + 17;
+        G0.push({ i, q: rack ? [[M, G], [C - T, G], [C - T, y], [C, y]] : [[M, G], [C, G]] }); L0.push({ i, q: rack ? [[x1 + 87, G], [C + T, G], [C + T, y], [C, y]] : [[x1 + 87, G], [C, G]] }); B0.push({ i, q: [[C, bot + 81], [C, y]] }); });
+      if (a.total) { const y = top - (rack ? 100 : 66); n.stotal = { x: C, y, k: 'meter', w: 132 }; e.Bp0 = `M${C} ${y}V${top + 27}`; bus.Bp0 = all; }
+      if (!rack) n.sync = { x: C - w / 2 + 28, y: top + 19, k: 'sync', len: 0 }; else n.sync = { x: C - w / 2 + 18, y: bot, k: 'sync', len: 0 };
+    } else {
+      const cols = N === 1 ? 1 : !et || arr === 'pile' ? (N <= 3 ? 1 : N <= 8 ? 2 : 3) : N <= 4 ? N : N <= 6 ? 3 : 4, up = et && Math.ceil(N / cols) === 1, probe = (cols - 1) / 2 * (up && a.gen.some(Boolean) ? 243 : 185) + 65, pad = et ? 48 : 27; C = X + pad + probe;
+      const rows = Math.ceil(N / cols), f = field({ ids: all, cx: C, y0: up ? 300 : 300 - (rows - 1) * 119, cols, pv: up ? 'haut' : 'case', center: true }); x1 = C + f.hw + pad; bot = f.last + (rows === 1 && cols === 1 ? 99 : 113);
+      const top = up ? 201 : f.last - (rows - 1) * 238 - 162;
+      if (et) { n.group = { x: C, y: (top + bot) / 2, k: 'group', w: 2 * (f.hw + 48), h: bot - top, rx: 55, lx: N > 1 ? C - f.hw + 68 : C - f.hw - 8 }; if (N > 1) n.sync = { x: C - f.hw + 18, y: bot, k: 'sync', len: 0 }; }
+      const Z = bot + 81, H = et ? x1 + 87 : x1 + 82;
+      all.forEach(i => { G0.push({ i, q: [[M, G], [f.Tg, G], ...f.g[i]] }); L0.push({ i, q: [[H, G], [f.Tl, G], ...f.l[i]] }); B0.push({ i, q: [[C, Z], ...f.b[i](Z)] }); });
+      if (up) { /* panneaux au-dessus, comme avec deux onduleurs */
+        const Y = 30, D = 57, end = a.mppt ? D + (a.tile ? 27 : 26) : a.tile ? 66 : 40, lab = !a.mppt && !a.tile, xs = all.map(i => f.at[i][0]);
+        if (a.total) { const p = a.gen[0] ? xs[0] - 143 : xs[0] - end, x0 = p - 21, x2 = xs[N - 1] + end + 21, t = Y - (lab ? 94 : 47), low = Y + (lab ? 61 : 47); n.sun = { x: (x0 + x2) / 2, y: (t + low) / 2, k: 'group', w: x2 - x0, h: low - t, rx: 47 }; n.stotal = { x: (x0 + x2) / 2, y: t, k: 'meter', w: 132 }; }
+        xs.forEach((x, i) => {
+          if (a.mppt) { [-D, 0, D].forEach((d, j) => { n[`m${i}${j}`] = { x: x + d, y: Y, k: 'small', w: 52, r: 26 }; e[`m${i}${j}`] = d ? `M${x + d} ${Y}V104@21H${x}@21V153` : `M${x} ${Y}V153`; }); n['sub' + i] = { x, y: 153, k: 'meter', w: 76, h: 26 }; } else n['pv' + i] = { x, y: Y, k: 'std', pos: 't', w: 124 };
+          e['pv' + i] = `M${x} ${a.mppt ? 153 : Y}V${G}`; if (a.gen[i]) { n['gen' + i] = { x: x - 117, y: Y, k: 'small', w: 52, r: 26 }; e['gen' + i] = `M${x - 117} ${Y}V180@21H${x - 22}@21V${G}`; } });
+      } else if (a.total) n.stotal = { x: C, y: et ? top : top - 14, k: 'meter', w: 132 };
+    }
+    if (!a.sync) delete n.sync;
+    n.grid = { x: cx, y: G, k: 'grid', pos: 'b' }; n.meter = { x: M, y: G, k: 'meter', w: a.tile ? 98 : 106, tag: et ? 'GRID' : '' }; e.meter = `M${cx} ${G}H${M}`; left(cx, G, S, cx + (a.tile ? 84 : 66));
+    n.bat = { x: C, y: bot + 81, k: 'std', pos: 'b', w: 154 };
+    if (et) { const H = x1 + 87; n.lmeter = { x: H, y: G, k: 'meter', tag: 'LOAD' }; n.home = { x: H, y: G + 125, k: 'home', one: true }; e.load = `M${H} ${G}V${G + 125}`;
+      for (let i = 0; i < a.R; i++) { const x = H + (i - (a.R - 1) / 2) * (a.tile ? 140 : 104), y = G + 270; n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = x === H ? `M${H} ${G + 125}V${y}` : `M${H} ${G + 125}V${G + 203}@21H${x}@21V${y}`; } }
+    else { const H = x1 + 82; n.home = { x: H, y: G, k: 'home', pos: 'b' }; for (let i = 0; i < a.R; i++) { const y = G + (i - (a.R - 1) / 2) * 105, x = H + (a.tile ? 186 : 160); n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = y === G ? `M${H} ${G}H${x}` : `M${H} ${G}H${H + 80}V${y}H${x}`; } }
+    sale(C, bot + 233); wire(); return { n, e, bus };
+  }
+
+  if (lay === 'vertical') {
+    const G = a.L ? 195 : 65, my = G + 95, C = 200, row = (p, c, y, from, b, pos) => { const s = Math.min(130, 400 / c); for (let i = 0; i < c; i++) { const x = C + (i - (c - 1) / 2) * s; n[p + i] = { x, y, k: 'std', pos, w: Math.min(132, s - 6) }; e[p + i] = x === C ? `M${C} ${from}V${y}` : `M${C} ${from}V${b}H${x}V${y}`; } };
+    if (a.L) row('L', a.L, 60, G, 125, 't');
+    n.grid = { x: C, y: G, k: 'grid', pos: 'r' }; n.meter = { x: C, y: my, k: 'meter' }; e.meter = `M${C} ${G}V${my}`; if (a.co2) { n.co2 = { x: 62, y: G, k: 'std', pos: 'b', w: 116 }; e.co2 = `M62 ${G}H${C}`; }
+    const f = field({ ids: all, cx: C, y0: my + 188, cols: N === 1 ? 1 : 2 }), H = f.last + 225, B = H + (a.R ? 310 : 190);
+    n.home = { x: C, y: H, k: 'home', pos: 'b' }; if (a.R) row('R', a.R, H + 190, H, H + 137, 'b'); n.bat = { x: C, y: B, k: 'std', pos: 'b' }; sale(C, B + 125);
+    all.forEach(i => { G0.push({ i, q: [[C, my], [C, my + 36], [f.Tg, my + 36], ...f.g[i]] }); L0.push({ i, q: [[C, H], [f.Tl, H], ...f.l[i]] }); B0.push({ i, q: [[C, B], ...f.b[i](B)] }); });
+    wire(); return { n, e, bus };
+  }
+
+  /* face et compact : la moitié des onduleurs de chaque côté de la maison */
+  const cp = lay === 'compact', C = 350, gy = cp ? 48 : 75, my = cp ? 134 : 185, sides = [all.filter(i => i % 2 === 0), all.filter(i => i % 2)], cols = sides[0].length > 4 ? 2 : 1, off = 52 + 34 + 27 + (cols - 1) / 2 * 185 + 65, y0 = my + (cp ? 105 : 165) + (cols > 1 ? 15 : 0);
+  const fs = sides.map((ids, m) => ids.length ? field({ ids, cx: C + (m ? off : -off), y0, cols, mir: !!m, pv: cp ? '' : 'case' }) : null), last = fs[0].last, H = Math.max(my + (cp ? 135 : 150), (y0 + last) / 2);
+  n.grid = { x: C, y: gy, k: 'grid', pos: cp ? 'r' : 't' }; n.meter = { x: C, y: my, k: 'meter' }; e.meter = `M${C} ${gy}V${my}`; n.home = { x: C, y: H, k: 'home', pos: cp ? undefined : 'b' };
+  let B = Math.max(last + 170, H + 175);
+  if (!cp) { const Q = a.tile ? 142 : 125, per = 2, rows = Math.ceil(a.R / per); if (a.co2) { n.co2 = { x: C - Q, y: gy, k: 'std', pos: 't' }; e.co2 = `M${C - Q} ${gy}H${C}`; }
+    split(a.L, (i, up, d) => { const x = up ? C - Q * (d + (a.co2 ? 1 : 0)) : C + Q * d; n['L' + i] = { x, y: gy, k: 'std', pos: 't' }; e['L' + i] = `M${C} ${gy}V${my - 43}H${x}V${gy}`; });
+    for (let i = 0; i < a.R; i++) { const w = Math.floor(i / per), k = Math.min(per, a.R - w * per), x = C + (i % per - (k - 1) / 2) * (a.tile ? 138 : 86), y = H + 190 + w * 105; n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = x === C ? `M${C} ${H}V${y}` : `M${C} ${H}V${y - 52}H${x}V${y}`; }
+    if (a.R) B = Math.max(B, H + 190 + rows * 105 + 25); if (a.total) n.stotal = { x: C, y: a.tile ? 10 : -22, k: 'meter', w: 132 }; sale(C, B + 135); }
+  n.bat = { x: C, y: B, k: 'std', pos: 'b' };
+  fs.forEach(f => f && Object.keys(f.at).forEach(i => { i = +i; G0.push({ i, q: [[C, my], [f.Tg, my], ...f.g[i]] }); L0.push({ i, q: [[C, H], [f.Tl, H], ...f.l[i]] }); B0.push({ i, q: [[C, B], ...f.b[i](B)] }); }));
+  wire(); return { n, e, bus };
+};
+
 /* ───────── Designs : forme des éléments et feuille de style ───────── */
 const DESIGNS = {
   verre: { shape: 'rond', css: 'ha-card{background:linear-gradient(135deg,color-mix(in srgb,#7cc4ff 34%,var(--bg)),color-mix(in srgb,#c9a7ff 30%,var(--bg)) 55%,color-mix(in srgb,#ffc58f 32%,var(--bg)))!important}.bx{fill:color-mix(in srgb,var(--bg) 96%,transparent);stroke:color-mix(in srgb,var(--bg) 95%,transparent);stroke-width:1.5;filter:drop-shadow(0 3px 5px #1b2a5530)}.zone{fill:color-mix(in srgb,var(--bg) 42%,transparent);stroke:color-mix(in srgb,var(--bg) 90%,transparent)}.s{stroke:none}.chip.btn{background:color-mix(in srgb,var(--bg) 60%,transparent)}' },
@@ -237,9 +333,13 @@ text{fill:var(--txt);font-size:13px}.v{font-weight:500;font-size:14px;fill:var(-
 .exm{margin-top:6px;text-align:center;font:13px var(--primary-font-family,Roboto,system-ui,sans-serif);color:var(--mut)}.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid color-mix(in srgb,var(--txt) 20%,transparent);border-radius:20px;background:none;color:var(--txt);font:500 14px var(--primary-font-family,Roboto,system-ui,sans-serif);cursor:pointer}`;
 
 /* ───────── Exemple : montré dans le sélecteur de cartes, et tant qu'aucune entité n'est choisie ───────── */
-const EX_STATES = Object.fromEntries(Object.entries({ grid: [1180, 'W'], meter_grid: [-1120, 'W'], meter_load: [6380, 'W'], clim: [900, 'W'], ve: [1400, 'W'], ecs: [1800, 'W'], co2: [5, '%'], volt: [53.1, 'V'], gen: [900, 'W'], etat: ['Normal'],
+const EX_BASE = Object.fromEntries(Object.entries({ grid: [1180, 'W'], meter_grid: [-1120, 'W'], meter_load: [6380, 'W'], clim: [900, 'W'], ve: [1400, 'W'], ecs: [1800, 'W'], co2: [5, '%'], volt: [53.1, 'V'], gen: [900, 'W'], etat: ['Normal'],
   d1_grid: [-600, 'W'], d1_out: [4300, 'W'], d1_bat: [-1000, 'W'], d1_soc: [62, '%'], d1_temp: [44, '°C'], d1_pv1: [1800, 'W'], d1_pv2: [1650, 'W'], d1_pv3: [950, 'W'],
   d2_grid: [-500, 'W'], d2_out: [3200, 'W'], d2_bat: [-800, 'W'], d2_soc: [62, '%'], d2_temp: [41, '°C'], d2_pv1: [1600, 'W'], d2_pv2: [1500, 'W'], d2_pv3: [900, 'W'] }).map(([k, [v, u]]) => ['exemple.' + k, { entity_id: 'exemple.' + k, state: String(v), attributes: u ? { unit_of_measurement: u } : {} }]));
+/* Totaux de l'exemple recalculés pour le nombre d'onduleurs choisi. */
+const exStates = n => { const o = { ...EX_BASE }, set = (k, v) => o['exemple.' + k] = { ...(o['exemple.' + k] || { attributes: { unit_of_measurement: 'W' } }), entity_id: 'exemple.' + k, state: String(v) }; let g = 0, l = 0;
+  for (let i = 1; i <= n; i++) { const b = i % 2 ? 1 : 2, a = x => +EX_BASE[`exemple.d${b}_${x}`].state; for (const x of ['soc', 'temp']) o[`exemple.d${i}_${x}`] = EX_BASE[`exemple.d${b}_${x}`]; for (const x of ['grid', 'out', 'bat', 'pv1', 'pv2', 'pv3']) set(`d${i}_${x}`, a(x)); g += a('grid'); l += a('grid') + a('out'); }
+  set('meter_grid', g - 20); set('meter_load', l - 20); set('grid', g - 20 + 2300); return o; };
 const exInv = i => ({ grid: `exemple.d${i}_grid`, output: `exemple.d${i}_out`, battery: `exemple.d${i}_bat`, soc: `exemple.d${i}_soc`, temperature: `exemple.d${i}_temp`, pv1: `exemple.d${i}_pv1`, pv2: `exemple.d${i}_pv2`, pv3: `exemple.d${i}_pv3`, generator: { entity: i === 1 ? 'exemple.gen' : '' } });
 const EXAMPLE = { grid: { entity: 'exemple.grid', meter: 'exemple.meter_grid' }, home: { meter: 'exemple.meter_load', subtract_devices: true }, co2: { entity: 'exemple.co2' },
   battery: { state_of_charge: 'exemple.d1_soc', voltage: 'exemple.volt', fill: true }, sync: { entity: ['exemple.etat'] },
@@ -249,13 +349,13 @@ const hasEntity = cfg => { let y = false; JSON.stringify(cfg, (k, v) => { if (ty
 /* Les réglages d'apparence sont gardés, seuls les capteurs manquants viennent de l'exemple. */
 const withExample = cfg => { const o = { ...cfg };
   for (const k of ['grid', 'home', 'co2', 'battery', 'sync']) { o[k] = { ...cfg[k] }; for (const q in EXAMPLE[k]) if (o[k][q] == null || o[k][q] === '' || Array.isArray(o[k][q]) && !o[k][q].length) o[k][q] = EXAMPLE[k][q]; }
-  o.inverters = [1, 2].map(i => { const a = (cfg.inverters || [])[i - 1] || {}, e = exInv(i); return { ...a, ...e, generator: { ...a.generator, ...e.generator } }; });
+  o.inverters = Array.from({ length: countOf(cfg) }, (_, k) => k + 1).map(i => { const a = (cfg.inverters || [])[i - 1] || {}, e = exInv(i); return { ...a, ...e, generator: { ...a.generator, ...e.generator } }; });
   if (!(cfg.devices || []).length) o.devices = EXAMPLE.devices; o.clickable_entities = false; return o; };
 
 /* ───────── Carte ───────── */
 class DeyeDualFlowCard extends HTMLElement {
   setConfig(cfg) {
-    this.example = !hasEntity(cfg); const c = full(this.example ? withExample(cfg) : cfg);
+    this.example = !hasEntity(cfg); if (this.example) this.ex = exStates(countOf(cfg)); const c = full(this.example ? withExample(cfg) : cfg);
     if (!LAYOUTS[c.layout]) throw new Error('layout : ' + Object.keys(LAYOUTS).join(', '));
     if (!DESIGNS[c.design]) throw new Error('design : ' + Object.keys(DESIGNS).join(', '));
     for (const [k, l] of [['inverter_layout', ['cote', 'pile', 'fusion', 'rack']], ['inverter_style', ['liste', 'barres', 'jauge', 'ports']], ['flow_style', ['boules', 'tirets', 'fleches', 'cometes']]]) if (!l.includes(c[k])) throw new Error(k + ' : ' + l.join(', '));
@@ -269,7 +369,7 @@ class DeyeDualFlowCard extends HTMLElement {
     if (!old) this.subscribe();
     if (!old || old.locale !== h.locale || this.ids.some(i => old.states[i] !== h.states[i])) this.update();
   }
-  get states() { return this.example ? EX_STATES : this._h.states; }
+  get states() { return this.example ? this.ex : this._h.states; }
   getCardSize() { return { vertical: 16, compact: 8 }[this.c?.layout] || 10; }
   getGridOptions() { return { columns: ['vertical', 'compact'].includes(this.c?.layout) ? 12 : 18, rows: 'auto', min_columns: 6 }; }
   static getConfigElement() { return document.createElement(TYPE + '-editor'); }
@@ -324,11 +424,11 @@ class DeyeDualFlowCard extends HTMLElement {
     const c = this.c, N = i => this.num(i), cut = (v, t) => v != null && Math.abs(v) <= (t || 0) ? 0 : v;
     const d = c.inverters.map(x => { const raw = neg(N(x.grid), x.invert_grid), g = raw == null ? null : raw * (x.grid_scale || 1), o = N(x.output), p = [N(x.pv1), N(x.pv2), N(x.pv3)];
       return { g, o, l: c.load_source === 'entite' || g == null || o == null ? N(x.load) : g + o, bat: neg(N(x.battery), x.invert_battery), soc: N(x.soc), pv: N(x.pv) ?? sum(...p), p, gen: N(x.generator.entity) }; });
-    const m = { d, mG: N(c.grid.meter), mL: N(c.home.meter), dG: sum(d[0].g, d[1].g), dL: sum(d[0].l, d[1].l) };
-    if (c.load_source === 'compteur' && m.mL != null && m.dL != null) { const k = (m.mL - m.dL) / 2; d.forEach(x => { if (x.l != null) x.l += k; }); }
+    const m = { d, mG: N(c.grid.meter), mL: N(c.home.meter), dG: total(d, 'g'), dL: total(d, 'l') };
+    if (c.load_source === 'compteur' && m.mL != null && m.dL != null) { const k = (m.mL - m.dL) / d.length; d.forEach(x => { if (x.l != null) x.l += k; }); }
     m.grid = cut(neg(N(c.grid.entity) ?? m.mG ?? m.dG, c.grid.invert_state), c.grid.display_zero_tolerance);
-    m.bat = cut(neg(N(c.battery.entity) ?? sum(d[0].bat, d[1].bat), c.battery.invert_state), c.battery.display_zero_tolerance);
-    m.soc = N(c.battery.state_of_charge) ?? d[0].soc ?? d[1].soc;
+    m.bat = cut(neg(N(c.battery.entity) ?? total(d, 'bat'), c.battery.invert_state), c.battery.display_zero_tolerance);
+    m.soc = N(c.battery.state_of_charge) ?? d.find(x => x.soc != null)?.soc ?? null;
     m.dev = c.devices.map((x, i) => { let v = N(x.entity); if (v != null && !x.accept_negative) v = Math.abs(v); if (v != null && x.secondary_info?.sum_total) v += N(x.secondary_info.entity) || 0;
       const zero = v == null || Math.abs(v) <= x.display_zero_tolerance; return { x, i, v, zero, show: this.visible(x.visibility) && (x.display_zero || !zero) }; });
     if (c.home.subtract_devices) { const s = m.dev.filter(q => q.x.side === 'home').reduce((a, q) => a + (q.v || 0), 0); m.hD = m.dL == null ? null : Math.max(0, m.dL - s); m.hM = m.mL == null ? null : Math.max(0, m.mL - s); } else { m.hD = m.dL; m.hM = m.mL; }
@@ -342,14 +442,14 @@ class DeyeDualFlowCard extends HTMLElement {
   build(m, L, R) {
     const c = this.c, D = DESIGNS[c.design], tile = D.shape === 'tuile', disc = D.shape === 'disque', lay = LAYOUTS[c.layout];
     const dbl = c.home.display === 'double', mppt = c.solar_mode === 'detail' && ['etages', 'original', 'face'].includes(c.layout);
-    const { n, e } = lay({ L: L.length, R: R.length, co2: !!c.co2.entity, gen: c.inverters.map(x => !!x.generator.entity), mppt, resale: !!(c.resale.entity || c.resale.output), total: c.solar_total.show, sync: c.sync.show, arr: c.inverter_layout, double: dbl, tile });
+    const N = c.inverters.length, args = { n: N, tc: TABLE(c.inverters[0].rows).length, lay: c.layout, L: L.length, R: R.length, co2: !!c.co2.entity, gen: c.inverters.map(x => !!x.generator.entity), mppt, resale: !!(c.resale.entity || c.resale.output), total: c.solar_total.show, sync: c.sync.show, arr: c.inverter_layout, double: dbl, tile }, { n, e, bus = {} } = N === 2 ? lay(args) : many(args); this.bus = bus;
     const gC = hex(c.grid.color.consumption), hC = hex(c.home.color), bC = hex(c.battery.color.consumption), iv = c.inverters;
     this.info = {}; /* clé -> { cfg, ent } pour les actions */
     const node = { grid: [c.grid, c.grid.entity || c.grid.meter, gC], co2: [c.co2, c.co2.entity, hex(c.co2.color)], bat: [c.battery, c.battery.entity || c.battery.state_of_charge || iv[0].soc, bC],
       rpv: [{ ...c.resale, icon: 'mdi:solar-power', color_icon: true }, c.resale.entity, hex(c.resale.color)], rac: [{ ...c.resale, name: c.resale.output_name, icon: 'mdi:currency-eur', color_icon: true }, c.resale.output, hex(c.resale.output_color)] };
     L.forEach((q, i) => node['L' + i] = [q.x, q.x.entity, hex(q.x.color)]); R.forEach((q, i) => node['R' + i] = [q.x, q.x.entity, hex(q.x.color)]);
     iv.forEach((x, i) => { node['pv' + i] = [x.solar, [].concat(x.pv)[0] || x.pv1, hex(x.solar.color)]; node['gen' + i] = [x.generator, x.generator.entity, hex(x.generator.color)]; [1, 2, 3].forEach(j => node[`m${i}${j - 1}`] = [{ name: 'PV' + j }, x['pv' + j], hex(x.solar.color)]); });
-    const col = k => /^g[s\d]$/.test(k) || k === 'meter' ? gC : /^l([s\d]|oad)$/.test(k) ? hC : /^b[s\d]$/.test(k) ? bC : k === 'sale' ? node.rpv[2] : /^L/.test(k) && c.line_color === 'source' ? gC : /^R/.test(k) && c.line_color === 'source' ? hC : node[k]?.[2] || gC;
+    const col = k => /^B?g[s\d]/.test(k) || k === 'meter' ? gC : /^(B?l[s\d]|load)/.test(k) ? hC : /^B?b[s\d]/.test(k) ? bC : /^Bp/.test(k) ? hex(c.solar_total.color) : k === 'sale' ? node.rpv[2] : /^L/.test(k) && c.line_color === 'source' ? gC : /^R/.test(k) && c.line_color === 'source' ? hC : node[k]?.[2] || gC;
 
     const T = (id, x, y, cls, txt = '', max) => `<text data-t="${id}" ${max ? `data-max="${max}"` : ''} x="${x}" y="${y}" class="${cls}">${txt}</text>`;
     const icon = (id, name, x, y, s, extra = '') => `<path class="ic" ${id ? `data-i="${id}"` : ''} data-icon="${esc(name)}" data-s="${s}" transform="translate(${x - s / 2} ${y - s / 2}) scale(${s / 24})" d="${MDI[name] || ''}" ${extra}/>`;
@@ -370,17 +470,17 @@ class DeyeDualFlowCard extends HTMLElement {
         const l = n[k].len, qr = l && l < 20 ? 8 : 10.5;
         later += `<g data-k="sync" class="sync ${c.clickable_entities && this.info[k].ent ? 'tap' : ''}" style="--c:${esc(hex(q.color))};--ic:var(--c)"><title>${esc(q.name)}</title>${l ? `<path d="${n[k].v ? `M${x} ${y - l}V${y + l}` : `M${x - l} ${y}H${x + l}`}"/>` : ''}<circle class="bx" cx="${x}" cy="${y}" r="${qr}"/>${icon(k, 'mdi:link-variant', x, y, qr * 1.35)}</g>`;
       } else if (kind === 'inv') {
-        const i = +k[3], q = iv[i], rr = D.rr || n[k].r || 14, x0 = x - 65, y0 = y - 65, g = [], rows = q.rows || [];
+        const i = parseInt(k.slice(3)), q = iv[i], rr = D.rr || n[k].r || 14, x0 = x - 65, y0 = y - 65, g = [], rows = q.rows || [];
         const row = (id, lab, color, yy, ent) => { this.info[k + id] = { cfg: {}, ent }; return `<g data-k="${k + id}" class="${ent && c.clickable_entities ? 'tap' : ''}"><rect x="${x0 + 3}" y="${yy - 13}" width="124" height="${18}" fill="transparent"/><circle cx="${x0 + 13}" cy="${yy - 4}" r="4" fill="${esc(color)}"/><text x="${x0 + 22}" y="${yy}" class="x" style="font-size:12.5px">${lab}</text>${T(k + id, x0 + 120, yy, 'v e')}</g>`; };
-        const list = [['grid', 'g', 'GRID', gC, q.grid], ['pv', 'p', 'PV', node['pv' + i][2], node['pv' + i][1]], ['output', 'o', 'AC', hex(q.color), q.output], ['battery', 'b', 'BAT', bC, q.battery], ['load', 'l', 'LOAD', hC, q.load || q.output]].filter(r => rows.includes(r[0]) || (r[0] === 'pv' && c.layout === 'compact'));
+        const list = [['grid', 'g', 'GRID', gC, q.grid], ['pv', 'p', 'PV', node['pv' + i][2], node['pv' + i][1]], ['output', 'o', 'AC', hex(q.color), q.output], ['battery', 'b', 'BAT', bC, q.battery], ['load', 'l', 'LOAD', hC, q.load || q.output]].filter(r => rows.includes(r[0]) || (r[0] === 'pv' && (c.layout === 'compact' || n[k].flat && n[k].w)));
         const body = (w, h, head) => `<rect class="bx" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${rr}"/>` + (head ? `<path class="hd" fill="none" d="M${x0} ${y0 + 34}V${y0 + rr}a${rr} ${rr} 0 0 1 ${rr} ${-rr}H${x0 + 130 - rr}a${rr} ${rr} 0 0 1 ${rr} ${rr}V${y0 + 34}Z"/>` : '');
         const tap = (id, ent, inner) => { ent = [].concat(ent)[0]; this.info[k + id] = { cfg: {}, ent }; return `<g data-k="${k + id}" class="${ent && c.clickable_entities ? 'tap' : ''}">${inner}</g>`; };
         const grp = inner => nodes += `<g class="inv" style="--c:${esc(hex(q.color))};--ic:var(--c)">${inner}</g>`, style = c.inverter_style;
         if (n[k].flat) { /* rack : une ligne par onduleur */
-          const xl = x - 161, cols = list.slice(0, 3), cw = 216 / Math.max(1, cols.length);
-          grp(body(322, 55) + open(k, q, q.output || q.grid, hex(q.color)) + `<rect x="${xl}" y="${y - 27}" width="100" height="54" fill="transparent"/>${icon('', q.icon, xl + 20, y - (q.temperature ? 7 : 0), 18)}<text x="${xl + 34}" y="${y + (q.temperature ? -2 : 5)}" class="bn" style="font-size:14px;font-weight:500" data-max="62">${esc(q.name)}</text>${q.temperature ? T(k + 't', xl + 34, y + 14, 'x') : ''}</g>`
+          const fw = n[k].w || 322, xl = x - fw / 2, cols = list.slice(0, n[k].w ? 4 : 3), cw = (fw - 106) / Math.max(1, cols.length);
+          grp(body(fw, 55) + open(k, q, q.output || q.grid, hex(q.color)) + `<rect x="${xl}" y="${y - 27}" width="100" height="54" fill="transparent"/>${icon('', q.icon, xl + 20, y - (q.temperature ? 7 : 0), 18)}<text x="${xl + 34}" y="${y + (q.temperature ? -2 : 5)}" class="bn" style="font-size:14px;font-weight:500" data-max="62">${esc(q.name)}</text>${q.temperature ? T(k + 't', xl + 34, y + 14, 'x') : ''}</g>`
             + cols.map((r, m) => tap(r[1], r[4], `<rect x="${xl + 102 + cw * m}" y="${y - 24}" width="${cw}" height="48" fill="transparent"/><circle cx="${xl + 110 + cw * m}" cy="${y - 10}" r="3.5" fill="${esc(r[3])}"/><text x="${xl + 118 + cw * m}" y="${y - 6}" class="x">${r[2]}</text>${T(k + r[1], xl + 106 + cw * m, y + 14, 'v', '', cw - 8)}`)).join(''));
-          grow(x - 161, y - 28, x + 161, y + 28); continue;
+          grow(xl, y - 28, xl + fw, y + 28); continue;
         }
         const st = Math.min(26, 84 / Math.max(1, list.length)), top = y0 + 38 + (84 - st * list.length) / 2;
         const bar = (id, yy, color) => `<rect x="${x0 + 13}" y="${yy}" width="107" height="3" rx="1.5" fill="var(--mut)" fill-opacity=".18"/><rect data-bar="${k + id}" x="${x0 + 13}" y="${yy}" width="0" height="3" rx="1.5" fill="${esc(color)}"/>`;
@@ -392,6 +492,14 @@ class DeyeDualFlowCard extends HTMLElement {
         else list.forEach((r, m) => g.push(row(r[1], r[2], r[3], top + st * (m + .5) + 4, r[4])));
         grp(body(130, 130, true) + open(k, q, q.output || q.grid, hex(q.color)) + `<rect x="${x0}" y="${y0}" width="130" height="34" fill="transparent"/>${icon('', q.icon, x0 + 20, y0 + 19, 20, disc ? 'style="fill:#fff"' : '')}<text x="${x0 + 36}" y="${y0 + 24}" class="b" data-max="${q.temperature ? 50 : 88}">${esc(q.name)}</text>${q.temperature ? T(k + 't', x0 + 120, y0 + 23, 'x e tp') : ''}</g>` + g.join(''));
         grow(x0, y0, x0 + 130, y0 + 130);
+      } else if (kind === 'table') { /* tableau : une ligne par onduleur, puis le total */
+        const all = TABLE(iv[0].rows).map(q => [...q, { g: gC, p: node.pv0[2], o: hex(iv[0].color), b: bC, l: hC }[q[1]]]), { w, h } = n[k], x0 = x - w / 2, y0 = y - h / 2, rr = D.rr || 21, cx = m => x0 + 96 + 58 * (m + 1) - 6;
+        const val = (id, ent, vx, yy) => { ent = [].concat(ent)[0]; this.info[id] = { cfg: {}, ent }; return `<g data-k="${id}" class="${ent && c.clickable_entities ? 'tap' : ''}"><rect x="${vx - 54}" y="${yy - 16}" width="56" height="23" fill="transparent"/>${T(id, vx, yy, 'v sm e', '', 52)}</g>`; }, yt = y0 + 36 + 24 * N;
+        nodes += `<g class="inv" style="--c:${esc(hex(iv[0].color))};--ic:var(--c)"><rect class="bx" x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${rr}"/><path class="hd" fill="none" d="M${x0} ${y0 + 36}V${y0 + rr}a${rr} ${rr} 0 0 1 ${rr} ${-rr}H${x0 + w - rr}a${rr} ${rr} 0 0 1 ${rr} ${rr}V${y0 + 36}Z"/><rect x="${x0 + 6}" y="${yt + 5}" width="${w - 12}" height="25" rx="10" fill="var(--c)" fill-opacity=".09"/>
+          ${all.map((q, m) => `<circle cx="${cx(m) - q[2].length * 7.6 - 8}" cy="${y0 + 20}" r="3.5" fill="${esc(q[3])}"/><text x="${cx(m)}" y="${y0 + 24}" class="b e" style="font-size:12px" data-max="34">${q[2]}</text>`).join('')}
+          ${iv.map((v, i) => { const yy = y0 + 36 + 24 * i + 18; return open('inv' + i, v, v.output || v.grid, hex(v.color)) + `<rect x="${x0 + 6}" y="${yy - 16}" width="88" height="23" fill="transparent"/><text x="${x0 + 16}" y="${yy}" class="x" style="font-size:12.5px" data-max="78">${esc(v.name)}</text></g>` + all.map((q, m) => val('inv' + i + q[1], q[0] === 'load' ? v.load || v.output : q[0] === 'pv' ? v.pv || v.pv1 : v[q[0]] || '', cx(m), yy)).join(''); }).join('')}
+          <text x="${x0 + 16}" y="${yt + 22}" class="b" style="font-size:12.5px">Total</text>${all.map((q, m) => T('duo' + q[1], cx(m), yt + 22, 'v sm e', '', 52)).join('')}</g>`;
+        grow(x0, y0, x0 + w, y0 + h);
       } else if (kind === 'duo') { /* tuile unique : une colonne par onduleur et le total */
         const w = 246, x0 = x - w / 2, y0 = y - 65, cx = [118, 176, 234].map(v => x0 + v), all = [['grid', 'g', 'GRID', gC, 'grid'], ['pv', 'p', 'PV', node.pv0[2], 'pv'], ['output', 'o', 'AC', hex(iv[0].color), 'output'], ['battery', 'b', 'BAT', bC, 'battery'], ['load', 'l', 'LOAD', hC, 'load']].filter(q => (iv[0].rows || []).includes(q[0]));
         const st = Math.min(28, 90 / Math.max(1, all.length)), top = y0 + 36 + (90 - st * all.length) / 2, rr = D.rr || 21;
@@ -402,10 +510,10 @@ class DeyeDualFlowCard extends HTMLElement {
         grow(x0, y0, x0 + w, y0 + 130);
       } else if (kind === 'meter') {
         const ld = k === 'lmeter', sun = k === 'stotal' || /^sub/.test(k), src = ld ? c.home : c.grid, two = !sun && src.display === 'double', w = n[k].w || 106, h = n[k].h || (two ? 40 : 28);
-        const mc = sun ? hex(k === 'stotal' ? c.solar_total.color : iv[+k[3]].solar.color) : ld ? hC : gC;
-        this.info[k] = { cfg: {}, ent: [].concat(k === 'stotal' ? c.solar_total.entity || iv[0].pv || iv[0].pv1 : sun ? iv[+k[3]].pv || iv[+k[3]].pv1 : src.meter || (ld ? iv[0].load || iv[0].output : iv[0].grid))[0] };
+        const mc = sun ? hex(k === 'stotal' ? c.solar_total.color : iv[+k.slice(3)].solar.color) : ld ? hC : gC;
+        this.info[k] = { cfg: {}, ent: [].concat(k === 'stotal' ? c.solar_total.entity || iv[0].pv || iv[0].pv1 : sun ? iv[+k.slice(3)].pv || iv[+k.slice(3)].pv1 : src.meter || (ld ? iv[0].load || iv[0].output : iv[0].grid))[0] };
         if (n[k].tag) nodes += `<text x="${x}" y="${y - h / 2 - 9}" class="s m">${n[k].tag}</text>`;
-        nodes += `<g data-k="${k}" class="meter ${c.clickable_entities && this.info[k].ent ? 'tap' : ''}" style="--c:${esc(mc)}"><rect class="bx" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${Math.min(14, h / 2)}"/>${T(k, x, two ? y - 3 : y + 5, 'v m sm', '', w - 8)}${two ? T(k + '2', x, y + 13, 'x m', '', w - 8) : ''}</g>`;
+        nodes += `<g data-k="${k}" class="meter ${c.clickable_entities && this.info[k].ent ? 'tap' : ''}" style="--c:${esc(mc)}"><rect class="bx" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${Math.min(14, h / 2)}"/>${T(k, x, two ? y - 3 : y + 5, 'v m sm', '', w - 8)}${two ? T(k + '_2', x, y + 13, 'x m', '', w - 8) : ''}</g>`;
         grow(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
       } else if (kind === 'home') {
         const h = c.home, one = n[k].one, dbl = !one && h.display === 'double', part = (id, cy, ent, lab) => { const r = dbl ? 44 : 50, up = one && h.autonomy ? 7 : 0;
@@ -428,26 +536,26 @@ class DeyeDualFlowCard extends HTMLElement {
         let g = open(k, cfg, ent, color, c.layout === 'etages' && c.solar_total.show && /^(pv|m\d|gen)/.test(k) ? 'insun' : '');
         const lab = (p, r0) => { const [lx, ly, a] = { t: [x, y - r0 - 8, 'm'], b: [x, y + r0 + 17, 'm'], r: [x + r0 + 8, y + 5, ''], l: [x - r0 - 8, y + 5, 'e'] }[p]; const w = nm.replace(/&#\d+;/g, '_').length * 6.6; grow(a === 'm' ? lx - w / 2 : a ? lx - w : lx, ly - 13, a === 'm' ? lx + w / 2 : a ? lx : lx + w, ly + 4); return `<text x="${lx}" y="${ly}" class="s ${a}">${nm}</text>`; };
         if (small) {
-          g += tile ? `<rect class="bx" x="${x - (n[k].w || 66) / 2}" y="${y - 20}" width="${n[k].w || 66}" height="40" rx="10"/>` : `<circle class="bx" cx="${x}" cy="${y}" r="${r}"/>`;
-          grow(x - r, y - r, x + r, y + r); g += `<text x="${x}" y="${y - 4}" class="x m" data-max="${tile ? (n[k].w || 66) - 8 : 46}">${/^pv/.test(k) ? 'PV ' + (+k[2] + 1) : nm}</text>${T(k, x, y + 12, 'v m sm', '', tile ? (n[k].w || 66) - 6 : 50)}`; 
+          g += tile || n[k].rect ? `<rect class="bx" x="${x - (n[k].w || 66) / 2}" y="${y - 20}" width="${n[k].w || 66}" height="40" rx="10"/>` : `<circle class="bx" cx="${x}" cy="${y}" r="${r}"/>`;
+          grow(x - r, y - r, x + r, y + r); g += `<text x="${x}" y="${y - 4}" class="x m" data-max="${tile || n[k].rect ? (n[k].w || 66) - 8 : 46}">${/^pv/.test(k) ? 'PV ' + (+k.slice(2) + 1) : nm}</text>${T(k, x, y + 12, 'v m sm', '', tile || n[k].rect ? (n[k].w || 66) - 6 : 50)}`; 
         } else if (tile) {
           const w = mini ? 108 : n[k].w || 132, x0 = x - w / 2, s2 = has2 && w > 114;
           g += `<rect class="bx" x="${x0}" y="${y - 23}" width="${w}" height="46" rx="12"/>`;
           if (w > 84) g += `<circle cx="${x0 + 21}" cy="${y}" r="15" fill="var(--c)" fill-opacity=".16"/>${icon(k, ic, x0 + 21, y, 18)}`;
           const tx = w > 84 ? x0 + 42 : x0 + 8, room = x0 + w - 7 - tx;
-          g += `<text x="${tx}" y="${y - 5}" class="x" data-max="${s2 ? room - 32 : room}">${nm}</text>${T(k, tx, y + 12, 'v sm', '', two ? room / 2 : room)}${s2 ? T(k + '2', x0 + w - 7, y - 5, 'x e', '', 30) : ''}${two ? T(k + 'w', x0 + w - 7, y + 12, 'v sm e', '', room / 2 - 4) : ''}`;
+          g += `<text x="${tx}" y="${y - 5}" class="x" data-max="${s2 ? room - 32 : room}">${nm}</text>${T(k, tx, y + 12, 'v sm', '', two ? room / 2 : room)}${s2 ? T(k + '_2', x0 + w - 7, y - 5, 'x e', '', 30) : ''}${two ? T(k + 'w', x0 + w - 7, y + 12, 'v sm e', '', room / 2 - 4) : ''}`;
           grow(x0, y - 23, x0 + w, y + 23);
         } else if (disc) {
           const r0 = mini ? 20 : 25, p = pos || 'b'; g += `<circle class="disc" cx="${x}" cy="${y}" r="${r0}"/>${icon(k, ic, x, y, mini ? 20 : 25, 'style="fill:#fff"')}`;
           const [tx, y1, y2, y3, a] = { b: [x, y + r0 + 17, y + r0 + 32, y + r0 + 46, 'm'], t: [x, y - r0 - 23, y - r0 - 8, y - r0 - 38, 'm'], r: [x + r0 + 7, y - 9, y + 6, y + 20, ''], l: [x - r0 - 7, y - 9, y + 6, y + 20, 'e'] }[p];
           const name = `<text x="${tx}" y="${p === 't' ? y1 : y2}" class="s ${a}" style="font-size:12px" ${p === 'r' && n[k].in ? 'data-max="42"' : ''}>${nm}</text>`;
-          g += name + T(k, tx, p === 't' ? y2 : y1, `v halo ${a}`, '', n[k].in ? 44 : 0) + (has2 || two ? T(k + (two ? 'w' : '2'), tx, y3, `x halo ${a}`, '', n[k].in ? 44 : 0) : '');
+          g += name + T(k, tx, p === 't' ? y2 : y1, `v halo ${a}`, '', n[k].in ? 44 : 0) + (has2 || two ? T(k + (two ? 'w' : '_2'), tx, y3, `x halo ${a}`, '', n[k].in ? 44 : 0) : '');
           grow(x - r0, y - r0, x + r0, y + r0); grow(p === 'l' ? tx - 80 : a === 'm' ? tx - 42 : tx, Math.min(y1, y2, has2 ? y3 : y1) - 13, p === 'r' ? tx + 80 : a === 'm' ? tx + 42 : tx, Math.max(y1, y2, has2 ? y3 : y2) + 4);
         } else {
           g += `<circle class="bx" cx="${x}" cy="${y}" r="${r}"/>`; const sz = mini ? 16 : 21;
           if (mini) g += icon(k, ic, x, y - 9, sz) + T(k, x, y + 13, 'v m sm', '', 54);
-          else if (two) g += T(k + '2', x, y - 25, 'x m', '', 44) + icon(k, ic, x, y - 12, 18) + T(k, x, y + 12, 'v m sm', '', r * 1.8) + T(k + 'w', x, y + 26, 'v m sm', '', r * 1.5);
-          else g += has2 ? T(k + '2', x, y - 17, 'x m', '', r * 1.6) + icon(k, ic, x, y - 1, sz) + T(k, x, y + 25, 'v m', '', r * 1.6) : icon(k, ic, x, y - 11, sz) + T(k, x, y + 17, 'v m', '', r * 1.8);
+          else if (two) g += T(k + '_2', x, y - 25, 'x m', '', 44) + icon(k, ic, x, y - 12, 18) + T(k, x, y + 12, 'v m sm', '', r * 1.8) + T(k + 'w', x, y + 26, 'v m sm', '', r * 1.5);
+          else g += has2 ? T(k + '_2', x, y - 17, 'x m', '', r * 1.6) + icon(k, ic, x, y - 1, sz) + T(k, x, y + 25, 'v m', '', r * 1.6) : icon(k, ic, x, y - 11, sz) + T(k, x, y + 17, 'v m', '', r * 1.8);
           grow(x - r, y - r, x + r, y + r); if (pos && !n[k].in) g += lab(pos, r);
         }
         if (k === 'bat' && c.battery.fill) {
@@ -462,15 +570,16 @@ class DeyeDualFlowCard extends HTMLElement {
         nodes += g + '</g>';
       }
     }
+    if (N !== 2) for (const k in e) { let X = 0, Y = 0; for (const [, t, a, b] of e[k].matchAll(/([MHV])(-?[\d.]+)(?: (-?[\d.]+))?/g)) { if (t === 'V') Y = +a; else X = +a; if (t === 'M') Y = +b; if (t !== 'M') grow(X - 8, Y - 8, X + 8, Y + 8); } }
     const P = 6, W = box[2] - box[0] + 2 * P, H = box[3] - box[1] + 2 * P;
     const btn = c.buttons.map((b, i) => { this.info['btn' + i] = { cfg: b, ent: b.entity }; return `<button class="btn" data-k="btn${i}">${b.icon ? `<ha-icon icon="${esc(b.icon)}" style="--mdc-icon-size:20px"></ha-icon>` : ''}${esc(b.name || (b.icon ? '' : this.states[b.entity]?.attributes.friendly_name || 'Ouvrir'))}</button>`; }).join('');
     const chips = c.chips.length ? `<div class="chips">${c.chips.map((q, i) => { this.info['chip' + i] = { cfg: q, ent: [].concat(q.entity)[0] }; return `<button class="chip btn" data-k="chip${i}" style="--c:${esc(hex(q.color))}">${q.icon ? `<svg class="ci" viewBox="0 0 24 24"><path data-icon="${esc(q.icon)}" d="${MDI[q.icon] || ''}"/></svg>` : ''}<span><small>${esc(q.name || this.states[[].concat(q.entity)[0]]?.attributes.friendly_name || '')}</small><b></b></span></button>`; }).join('')}</div>` : '';
     this.stop(); if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
-    this.shadowRoot.innerHTML = `<style>${BASE_CSS}${D.css}</style><ha-card>${c.title ? `<h2>${esc(c.title)}</h2>` : ''}${c.chips_position === 'haut' ? chips : ''}<svg class="${c.wire_width_mode === 'puissance' ? 'pw' : ''} fs-${c.flow_style}" style="--wire:${+c.wire_width}px;max-width:${Math.round(W * 1.3)}px" viewBox="${box[0] - P} ${box[1] - P} ${W} ${H}" role="group" aria-label="Flux d'énergie des deux onduleurs">${back}<g>${edges}</g>${nodes}${later}</svg>${c.chips_position === 'haut' ? '' : chips}${btn ? `<div class="btns">${btn}</div>` : ''}${this.example ? '<div class="exm">Valeurs d’exemple</div>' : ''}</ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${BASE_CSS}${D.css}</style><ha-card>${c.title ? `<h2>${esc(c.title)}</h2>` : ''}${c.chips_position === 'haut' ? chips : ''}<svg class="${c.wire_width_mode === 'puissance' ? 'pw' : ''} fs-${c.flow_style}" style="--wire:${+c.wire_width}px;max-width:${Math.round(W * 1.3)}px" viewBox="${box[0] - P} ${box[1] - P} ${W} ${H}" role="group" aria-label="Flux d'énergie des onduleurs">${back}<g>${edges}</g>${nodes}${later}</svg>${c.chips_position === 'haut' ? '' : chips}${btn ? `<div class="btns">${btn}</div>` : ''}${this.example ? '<div class="exm">Valeurs d’exemple</div>' : ''}</ha-card>`;
     const root = this.shadowRoot, card = root.querySelector('ha-card'), svg = root.querySelector('svg:not(.ci)');
     if (c.style_ha_card) card.style.cssText += ';' + c.style_ha_card; if (c.style_card_content) svg.style.cssText += ';' + c.style_card_content;
     this.t = {}; root.querySelectorAll('[data-t]').forEach(x => this.t[x.dataset.t] = x); this.nd = {};
-    for (const k in node) { const s = node[k][0].secondary_info, x = this.t[k + '2']; if (x && s && (s.tap_action || s.hold_action || s.double_tap_action)) { x.dataset.k = k + '2'; x.classList.add('tap'); this.info[k + '2'] = { cfg: s, ent: s.entity }; } }
+    for (const k in node) { const s = node[k][0].secondary_info, x = this.t[k + '_2']; if (x && s && (s.tap_action || s.hold_action || s.double_tap_action)) { x.dataset.k = k + '_2'; x.classList.add('tap'); this.info[k + '_2'] = { cfg: s, ent: s.entity }; } }
     root.querySelectorAll('[data-k]').forEach(x => { this.nd[x.dataset.k] = x; this.bind(x); });
     this.ic = {}; root.querySelectorAll('[data-i]').forEach(x => this.ic[x.dataset.i] = x); this.sg = {}; root.querySelectorAll('[data-seg]').forEach(x => this.sg[x.dataset.seg] = x);
     this.ed = {}; root.querySelectorAll('[data-e]').forEach(x => this.ed[x.dataset.e] = { g: x, line: x.querySelector('.ln'), da: x.querySelector('.da'), off: 0, box: x.querySelector('[data-b]'), balls: [], phase: Math.random(), rate: 0, dir: 1 });
@@ -548,35 +657,38 @@ class DeyeDualFlowCard extends HTMLElement {
       tint(k, idle && (hex(o.color.idle) || grey) || (o.color_circle === 'dynamique' ? (back ? B : A) : o.color_circle === 'production' ? B : A));
       if (o.display_state === 'two_way') { this.set(k, inA + ' ' + this.power(v == null ? null : Math.max(v, 0), o)); this.set(k + 'w', outA + ' ' + this.power(v == null ? null : Math.max(-v, 0), o)); }
       else this.set(k, v == null ? '–' : idle ? (o.display_state === 'one_way_no_zero' ? '' : this.power(0, o)) : (back ? outA : inA) + ' ' + this.power(Math.abs(v), o)); };
-    two('grid', m.grid, c.grid, '→', '←'); this.set('grid2', this.secondary(c.grid.secondary_info));
+    two('grid', m.grid, c.grid, '→', '←'); this.set('grid_2', this.secondary(c.grid.secondary_info));
     const po = c.grid.power_outage; this.setIcon('grid', m.out ? po.icon_alert : c.grid.icon); if (m.out) { tint('grid', hex(po.color_alert)); this.set('grid', po.label_alert); this.set('gridw', ''); }
     two('bat', m.bat, c.battery, '↑', '↓'); const soc = m.soc == null ? '' : this.nf(m.soc, c.battery.state_of_charge_decimals) + '\u00a0%', b2 = c.battery.secondary_info && this.secondary(c.battery.secondary_info); const bv = this.num(c.battery.voltage), volt = bv == null ? '' : this.nf(bv, c.battery.voltage_decimals, true) + '\u00a0V';
     const cap = typeof c.battery.capacity === 'string' && c.battery.capacity.includes('.') && this.states[c.battery.capacity] ? parseFloat(this.states[c.battery.capacity].state) : +c.battery.capacity; let left = '';
     if (cap > 0 && m.soc != null && Math.abs(m.bat) > 100) { const hrs = (m.bat > 0 ? Math.max(0, m.soc - c.battery.reserve) : 100 - m.soc) / 100 * cap * 1000 / Math.abs(m.bat); left = hrs > 99 ? '> 99\u00a0h' : Math.floor(hrs) + '\u00a0h' + (hrs < 10 ? '\u00a0' + String(Math.floor(hrs % 1 * 60)).padStart(2, '0') : ''); }
     this.set('batv', this.t.batv?.classList.contains('e') ? left || volt : [volt, left].filter(Boolean).join(' · '));
-    const fl = this.shadowRoot.querySelector('[data-fill]'); if (fl && m.soc != null) { const L = +fl.dataset.l, h = L * Math.min(100, Math.max(0, m.soc)) / 100; if (fl.dataset.fill === 'h') fl.setAttribute('width', h); else { fl.setAttribute('height', h); fl.setAttribute('y', +fl.dataset.p + L - h); } } this.set('bat2', (b2 || soc) + (volt && !this.t.batv ? ' · ' + volt : ''));
+    const fl = this.shadowRoot.querySelector('[data-fill]'); if (fl && m.soc != null) { const L = +fl.dataset.l, h = L * Math.min(100, Math.max(0, m.soc)) / 100; if (fl.dataset.fill === 'h') fl.setAttribute('width', h); else { fl.setAttribute('height', h); fl.setAttribute('y', +fl.dataset.p + L - h); } } this.set('bat_2', (b2 || soc) + (volt && !this.t.batv ? ' · ' + volt : ''));
     const sy = [].concat(c.sync.entity || []).map(i => this.states[i]?.state); if (this.nd.sync && sy.length) { const ok = sy.every(x => x === String(c.sync.ok_state)); tint('sync', ok ? '#2e9e5b' : '#e5484d'); this.setIcon('sync', ok ? 'mdi:link-variant' : 'mdi:link-variant-off'); }
-    if (m.soc != null) { if (!c.battery.icon) { const s = Math.round(m.soc / 10) * 10; this.setIcon('bat', s >= 100 ? 'mdi:battery' : 'mdi:battery-' + Math.max(10, s)); } if (this.t.bat2) this.t.bat2.style.fill = m.soc < c.battery.severity_red ? '#e53935' : m.soc < c.battery.severity_yellow ? '#c98a00' : ''; }
-    [...L.map((q, i) => ['L' + i, q]), ...R.map((q, i) => ['R' + i, q])].forEach(([k, q]) => { this.set(k, q.zero && !q.x.display_zero_state ? '' : this.power(q.v, q.x)); this.set(k + '2', this.secondary(q.x.secondary_info)); this.nd[k]?.classList.toggle('al', q.x.alert_above > 0 && q.v >= q.x.alert_above); tint(k, q.zero && (hex(q.x.color_idle) || grey) || hex(q.x.color)); this.flow(k, q.v, q.x); });
-    if (c.co2.state_type === 'percentage') this.set('co2', m.clean == null ? '–' : this.nf(m.clean, c.co2.decimals ?? 0) + '\u00a0%'); else P('co2', m.co2, c.co2); this.set('co22', this.secondary(c.co2.secondary_info));
+    if (m.soc != null) { if (!c.battery.icon) { const s = Math.round(m.soc / 10) * 10; this.setIcon('bat', s >= 100 ? 'mdi:battery' : 'mdi:battery-' + Math.max(10, s)); } if (this.t.bat_2) this.t.bat_2.style.fill = m.soc < c.battery.severity_red ? '#e53935' : m.soc < c.battery.severity_yellow ? '#c98a00' : ''; }
+    [...L.map((q, i) => ['L' + i, q]), ...R.map((q, i) => ['R' + i, q])].forEach(([k, q]) => { this.set(k, q.zero && !q.x.display_zero_state ? '' : this.power(q.v, q.x)); this.set(k + '_2', this.secondary(q.x.secondary_info)); this.nd[k]?.classList.toggle('al', q.x.alert_above > 0 && q.v >= q.x.alert_above); tint(k, q.zero && (hex(q.x.color_idle) || grey) || hex(q.x.color)); this.flow(k, q.v, q.x); });
+    if (c.co2.state_type === 'percentage') this.set('co2', m.clean == null ? '–' : this.nf(m.clean, c.co2.decimals ?? 0) + '\u00a0%'); else P('co2', m.co2, c.co2); this.set('co2_2', this.secondary(c.co2.secondary_info));
     P('homeD', m.hD, c.home); P('homeM', m.hM, c.home); P('homeT', m.hM ?? m.hD, c.home); const La = m.mL ?? m.dL, aut = c.home.autonomy && La > 0 && m.dG != null ? Math.round((1 - Math.min(Math.max(m.dG, 0), La) / La) * 100) : null, autT = aut == null ? '' : (this.t.aut && DESIGNS[c.design].shape === 'tuile' ? '' : 'auto. ') + aut + '\u00a0%';
     this.set('aut', autT); this.set('home2', this.secondary(c.home.secondary_info) || (this.t.aut ? '' : autT));
-    const hd = c.home.display; if (hd === 'double') { this.set('lmeter', c.home.meter_name + ' ' + this.power(m.mL)); this.set('lmeter2', c.home.inverter_name + ' ' + this.power(m.dL)); } else P('lmeter', hd === 'deye' ? m.dL : m.mL ?? m.dL); this.flow('load', m.mL ?? m.dL);
-    const gd = c.grid.display, M = m.mG ?? m.dG; if (gd === 'double') { this.set('meter', c.grid.meter_name + ' ' + this.power(m.mG)); this.set('meter2', c.home.inverter_name + ' ' + this.power(m.dG)); } else P('meter', gd === 'deye' ? m.dG : M);
-    d.forEach((x, i) => { const k = 'inv' + i, q = c.inverters[i]; P(k + 'g', x.g); P(k + 'l', x.l); P(k + 'o', x.o); P(k + 'p', x.pv); P(k + 'b', x.bat); P('pv' + i, x.pv, q.solar); this.set(`pv${i}2`, this.secondary(q.solar.secondary_info)); P('gen' + i, x.gen, q.generator);
+    const hd = c.home.display; if (hd === 'double') { this.set('lmeter', c.home.meter_name + ' ' + this.power(m.mL)); this.set('lmeter_2', c.home.inverter_name + ' ' + this.power(m.dL)); } else P('lmeter', hd === 'deye' ? m.dL : m.mL ?? m.dL); this.flow('load', m.mL ?? m.dL);
+    const gd = c.grid.display, M = m.mG ?? m.dG; if (gd === 'double') { this.set('meter', c.grid.meter_name + ' ' + this.power(m.mG)); this.set('meter_2', c.home.inverter_name + ' ' + this.power(m.dG)); } else P('meter', gd === 'deye' ? m.dG : M);
+    d.forEach((x, i) => { const k = 'inv' + i, q = c.inverters[i]; P(k + 'g', x.g); P(k + 'l', x.l); P(k + 'o', x.o); P(k + 'p', x.pv); P(k + 'b', x.bat); P('pv' + i, x.pv, q.solar); this.set(`pv${i}_2`, this.secondary(q.solar.secondary_info)); P('gen' + i, x.gen, q.generator);
       x.p.forEach((v, j) => { P(`m${i}${j}`, v); this.flow(`m${i}${j}`, v); });
       this.flow('g' + i, x.g); this.flow('l' + i, x.l); this.flow('b' + i, x.bat == null ? null : -x.bat); this.flow('pv' + i, x.pv, q.solar); this.flow('gen' + i, x.gen); });
     P('rpv', m.rpv); P('rac', m.rac); this.flow('sale', m.rac ?? m.rpv); this.flow('meter', m.out ? null : M); this.flow('co2', m.co2, c.co2);
     d.forEach((x, i) => P('sub' + i, x.pv));
-    const st = c.solar_total, sun = this.num(st.entity) ?? sum(d[0].pv, d[1].pv, st.include_generator ? sum(d[0].gen, d[1].gen) : null, st.include_resale ? m.rpv : null); this.set('stotal', (st.name ? st.name + ' ' : '') + this.power(sun));
+    const st = c.solar_total, sun = this.num(st.entity) ?? sum(total(d, 'pv'), st.include_generator ? total(d, 'gen') : null, st.include_resale ? m.rpv : null); this.set('stotal', (st.name ? st.name + ' ' : '') + this.power(sun));
     c.inverters.forEach((q, i) => { if (q.temperature) this.set(`inv${i}t`, this.num(q.temperature) == null ? '' : this.nf(this.num(q.temperature), 0) + '\u00a0°C'); });
-    if (this.ed.gs) { const sb = sum(d[0].bat, d[1].bat); this.flow('gs', m.dG); this.flow('ls', m.dL); this.flow('bs', sb == null ? null : -sb); P('duog', m.dG); P('duol', m.dL); P('duob', sb); P('duop', sum(d[0].pv, d[1].pv)); P('duoo', sum(d[0].o, d[1].o)); }
-    this.shadowRoot.querySelectorAll('[data-bar]').forEach(b => { const i = +b.dataset.bar[3], v = { g: d[i].g, l: d[i].l, o: d[i].o, p: d[i].pv, b: d[i].bat }[b.dataset.bar[4]]; b.setAttribute('width', 107 * Math.min(1, Math.abs(v || 0) / (c.inverters[i].rated_power || 12000))); });
-    this.shadowRoot.querySelectorAll('[data-gauge]').forEach(b => { const i = +b.dataset.gauge[3], p = 100 * Math.min(1, Math.max(0, d[i].l || 0) / (c.inverters[i].rated_power || 12000)); b.setAttribute('stroke-dasharray', `${p} 200`); b.style.display = p < .5 ? 'none' : ''; b.style.stroke = p > 90 ? '#e5484d' : p > 70 ? '#f59e0b' : ''; });
+    if (this.ed.gs) { const sb = total(d, 'bat'); this.flow('gs', m.dG); this.flow('ls', m.dL); this.flow('bs', sb == null ? null : -sb); P('duog', m.dG); P('duol', m.dL); P('duob', sb); }
+    if (this.t.duog || this.t.duol || this.t.duob || this.t.duop || this.t.duoo) { P('duog', m.dG); P('duol', m.dL); P('duob', total(d, 'bat')); P('duop', total(d, 'pv')); P('duoo', total(d, 'o')); }
+    /* Lignes communes : somme des onduleurs desservis */
+    for (const k in this.bus) { const v = total(this.bus[k].map(i => d[i]), { g: 'g', l: 'l', b: 'bat', p: 'pv' }[k[1]]); this.flow(k, k[1] === 'b' && v != null ? -v : v); }
+    this.shadowRoot.querySelectorAll('[data-bar]').forEach(b => { const id = b.dataset.bar, i = parseInt(id.slice(3)), v = { g: d[i].g, l: d[i].l, o: d[i].o, p: d[i].pv, b: d[i].bat }[id.at(-1)]; b.setAttribute('width', 107 * Math.min(1, Math.abs(v || 0) / (c.inverters[i].rated_power || 12000))); });
+    this.shadowRoot.querySelectorAll('[data-gauge]').forEach(b => { const i = parseInt(b.dataset.gauge.slice(3)), p = 100 * Math.min(1, Math.max(0, d[i].l || 0) / (c.inverters[i].rated_power || 12000)); b.setAttribute('stroke-dasharray', `${p} 200`); b.style.display = p < .5 ? 'none' : ''; b.style.stroke = p > 90 ? '#e5484d' : p > 70 ? '#f59e0b' : ''; });
     c.chips.forEach((q, i) => { const el = this.nd['chip' + i]; if (!el) return; const st = this.states[[].concat(q.entity)[0]]?.state, v = q.template ? (this.tpl[q.template] || '').trim() : Array.isArray(q.entity) ? this.chipSum(q) : this.secondary({ ...q, unit_of_measurement: q.unit_of_measurement || undefined }); el.querySelector('b').textContent = v || '–';
       const k = q.colors && Object.keys(q.colors).find(x => x.toLowerCase() === String(st).toLowerCase()); el.style.setProperty('--c', hex(k ? q.colors[k] : q.color)); });
     /* Anneau : part du solaire, du réseau et de la batterie dans ce qui entre */
-    const src = { s: Math.max(0, sum(d[0].pv, d[1].pv, d[0].gen, d[1].gen) || 0), g: Math.max(0, m.dG || 0), b: Math.max(0, m.bat || 0) }, tot = src.s + src.g + src.b; let o = 0;
+    const src = { s: Math.max(0, sum(total(d, 'pv'), total(d, 'gen')) || 0), g: Math.max(0, m.dG || 0), b: Math.max(0, m.bat || 0) }, tot = src.s + src.g + src.b; let o = 0;
     for (const q in this.sg) { const p = tot > 0 ? src[q] / tot * 100 : 0; this.sg[q].setAttribute('stroke-dasharray', `${p} ${100 - p}`); this.sg[q].setAttribute('stroke-dashoffset', -o); this.sg[q].style.display = p < .5 ? 'none' : ''; o += p; }
   }
 }
@@ -599,19 +711,21 @@ const invPage = [F.text('name'), F.row(F.icon('icon'), F.color('color')), F.sel(
   F.flat('Mesures', 'mdi:flash', F.ent('grid'), F.ent('output'), F.ent('load'), F.ent('battery'), F.ent('soc'), F.ent('temperature'), F.num('rated_power', 500, 100000, 100, 'W'), F.row(F.num('grid_scale', .001, 1000, .001), F.bool('invert_grid'), F.bool('invert_battery'))),
   F.flat('Panneaux solaires', 'mdi:solar-panel', F.ent('pv', true), F.ent('pv1'), F.ent('pv2'), F.ent('pv3')), F.box('solar', 'Cercle PV', 'mdi:solar-power', ...LOOK, F.color('color'), TINT, INFO, ACTIONS),
   F.box('generator', 'Port GEN', 'mdi:engine', F.ent('entity', true), F.text('name'), F.color('color'), ACTIONS)];
+const COUNT = [{ name: 'inverter_count', selector: { number: { min: 1, max: 16, step: 1, mode: 'slider' } } }];
 const PAGES = [
+  ['', 'Nombre de Deye', 'mdi:counter', COUNT],
   ['', 'Apparence', 'mdi:palette-outline', [F.flat('Lignes et boules', 'mdi:vector-line', F.sel('wire_width_mode', { fixe: 'Fixe', puissance: 'Selon la puissance' }), F.row(F.num('wire_width', .5, 8, .1, 'px'), F.num('wire_width_max', 1, 30, .5, 'px'), F.num('dot_size', 1, 10, .5, 'px')), F.sel('line_color', { appareil: 'De l’appareil', source: 'De la source' })),
     F.box('display_zero_lines', 'Lignes sans courant', 'mdi:minus', F.sel('mode', { show: 'Normales', grey_out: 'Grises', transparency: 'Transparentes', custom: 'Grises et transparentes', hide: 'Masquées' }), F.num('transparency', 0, 100, 1, '%'), F.color('grey_color'), F.bool('grey_out_circles')),
     F.box('inverter_group', 'Bulle des onduleurs', 'mdi:shape-rectangle-plus', F.bool('show'), F.text('name'), F.color('color')), F.flat('CSS avancé', 'mdi:code-braces', F.css('style_ha_card'), F.css('style_card_content'))], ['design', 'layout', 'inverter_layout', 'inverter_style', 'flow_style']],
   ['', 'Valeurs et affichage', 'mdi:view-dashboard-outline', [F.text('title'), F.sel('solar_mode', { total: 'Total par onduleur', detail: 'Détail PV1, PV2, PV3' }), F.sel('load_source', { calcul: 'Calculée : GRID + sortie AC', entite: 'Entité LOAD', compteur: 'Calée sur le compteur' }),
     F.row(F.bool('clickable_entities'), F.bool('sort_devices'), F.sel('chips_position', { bas: 'En bas', haut: 'En haut' })), F.flat('Format des nombres', 'mdi:decimal', F.row(F.num('kilo_threshold', 0, 1e5, 1, 'W'), F.num('kilo_decimals', 0, 3, 1), F.num('base_decimals', 0, 3, 1), F.bool('keep_trailing_zeros'), F.bool('unit_white_space')))]],
-  ['', 'Boules et vitesse', 'mdi:speedometer', [F.num('max_power', 100, 1e5, 100, 'W'), F.num('max_speed', 0, 10, .1, 'boules/s'), F.sel('speed_curve', { douce: 'Douce', lineaire: 'Proportionnelle' }), F.num('threshold', 0, 1000, 1, 'W'), F.bool('disable_dots')]],
+  ['', 'Boules et vitesse', 'mdi:speedometer', [F.num('max_power', 100, 1e6, 100, 'W'), F.num('max_speed', 0, 10, .1, 'boules/s'), F.sel('speed_curve', { douce: 'Douce', lineaire: 'Proportionnelle' }), F.num('threshold', 0, 1000, 1, 'W'), F.bool('disable_dots')]],
   ['grid', 'Réseau', 'mdi:transmission-tower', [F.ent('entity'), F.ent('meter'), F.text('meter_name'), F.sel('display', { double: 'Compteur et Deye', compteur: 'Compteur', deye: 'Deye' }), ...LOOK, DUO, F.sel('color_circle', CIRCLE), TINT, F.sel('display_state', STATE), F.row(F.bool('invert_state'), F.num('display_zero_tolerance', 0, 1000, 1, 'W')), INFO,
     F.box('power_outage', 'Coupure de courant', 'mdi:transmission-tower-off', F.any('entity'), F.text('state_alert'), F.text('label_alert'), F.icon('icon_alert'), F.color('color_alert')), NUMBERS, ACTIONS]],
   ['solar_total', 'Total solaire', 'mdi:solar-power', [F.bool('show'), F.row(F.text('name'), F.color('color')), F.ent('entity', true), F.row(F.bool('include_generator'), F.bool('include_resale'))]],
   ['co2', 'CO₂', 'mdi:leaf', [F.ent('entity'), F.sel('state_type', { power: 'Puissance bas carbone', percentage: 'Pourcentage bas carbone' }), F.bool('invert_state'), ...LOOK, F.color('color'), TINT, INFO, NUMBERS, ACTIONS]],
   ['home', 'Maison', 'mdi:home', [F.ent('meter'), F.row(F.text('meter_name'), F.text('inverter_name')), F.sel('display', { double: 'Doublée : Deye et compteur', deye: 'Deye', compteur: 'Compteur' }), F.row(F.bool('ring'), F.bool('autonomy'), F.bool('subtract_devices')), ...LOOK, F.color('color'), TINT, INFO, NUMBERS, ACTIONS]],
-  ['inverters.0', 'Deye 01', 'mdi:current-ac', invPage], ['inverters.1', 'Deye 02', 'mdi:current-ac', invPage],
+  ...Array.from({ length: 16 }, (_, i) => ['inverters.' + i, inverter(i + 1).name, 'mdi:current-ac', invPage]),
   ['battery', 'Batterie', 'mdi:battery-high', [F.ent('entity'), F.ent('state_of_charge'), F.row(F.ent('voltage'), F.num('voltage_decimals', 0, 3, 1)), F.row(F.bool('fill'), F.text('capacity'), F.num('reserve', 0, 100, 1, '%')), ...LOOK, DUO, F.sel('color_circle', CIRCLE), TINT, F.sel('display_state', STATE), F.row(F.bool('invert_state'), F.num('display_zero_tolerance', 0, 1000, 1, 'W'), F.num('state_of_charge_decimals', 0, 2, 1), F.num('severity_yellow', 0, 100, 1, '%'), F.num('severity_red', 0, 100, 1, '%')), INFO, NUMBERS, ACTIONS]],
   ['sync', 'Liaison entre les Deye', 'mdi:link-variant', [F.bool('show'), { name: 'entity', selector: { entity: { multiple: true } } }, F.text('ok_state'), F.text('name'), F.color('color')]],
   ['resale', 'Onduleur de revente', 'mdi:currency-eur', [F.ent('entity'), F.ent('output'), F.row(F.text('name'), F.text('output_name'), F.color('color'), F.color('output_color')), ACTIONS]]
@@ -624,7 +738,7 @@ const PICKS = {
   design: ['Style', { degrade: ['Halo', sw('#fff', '#26a69a', '#26a69a55', '#26a69a66', 0, '#26a69a')], tuiles: ['Tuiles', sw('#fff', '#fff', '#c3cad6', '#26a69a88', 5, '#26a69a')], verre: ['Verre', sw('#dcd9fb', '#ffffffdd', '#fff', '#26a69a88', 0, '#26a69a')], nuit: ['Nuit', sw('#131d3d', '#111a30', '#3fd0c0', '#3fd0c088')], carbone: ['Carbone', sw('#000', '#101214', '#26a69a', '#26a69a88')],
     doux: ['Doux', sw('#fff', '#d6efec', '#d6efec', '#26a69a66', 0, '#26a69a')], classique: ['Classique', sw('#fff', '#fff', '#26a69a', '#26a69a')], plein: ['Plein', sw('#fff', '#26a69a', '#26a69a', '#26a69a')], relief: ['Relief', sw('#e4e9f0', '#eef2f7', '#cbd3df', '#26a69a88', 0, '#26a69a')], synoptique: ['Synoptique GTC', sw('#d5dade', '#f7f9fa', '#5a6872', '#26a69a', 1, '#26a69a')], plan: ['Plan', sw('#16478a', '#16478a', '#fff', '#ffffff99', 0, '#ffd84d')], minimal: ['Minimal', sw('#fff', '#fff', '#fff', '#26a69a88', 0, '#26a69a')], contraste: ['Contraste', sw('#fff', '#fff', '#111', '#26a69a', 0, '#111')] }],
   layout: ['Disposition', { etages: ['Par étages', dg(`${dot(34, 8)}${dot(50, 8)}${box2(27, 17, 12, 11)}${box2(45, 17, 12, 11)}<path d="M10 23H27M57 23H74M34 11V17M50 11V17M42 38V33"/>${dot(8, 23)}${dot(76, 23)}${dot(42, 40)}`)], original: ['Original', dg(`${dot(10, 23)}${box2(34, 6, 13, 12)}${box2(34, 28, 13, 12)}<path d="M12 23H24V12H34M24 23V34H34M47 12H60V20M47 34H60V26"/>${dot(60, 23, 4)}`)], face: ['Face à face', dg(`${dot(42, 7)}${box2(18, 20, 13, 13)}${box2(53, 20, 13, 13)}<path d="M42 9V13H24V20M42 13H60V20M31 27H38M53 27H46"/>${dot(42, 27, 4)}`)], vertical: ['Verticale', dg(`${dot(42, 6)}${box2(30, 13, 10, 9)}${box2(44, 13, 10, 9)}<path d="M35 22V30H40M49 22V30H44"/>${dot(42, 30, 3.4)}${dot(42, 41)}`)], compact: ['Compacte', dg(`${dot(42, 9)}${box2(18, 19, 14, 12)}${box2(52, 19, 14, 12)}<path d="M32 25H52"/>${dot(42, 25, 4)}${dot(42, 39)}`)] }],
-  inverter_layout: ['Placement des deux Deye', { cote: ['Côte à côte', dg(box2(18, 13, 20, 20) + box2(46, 13, 20, 20))], pile: ['L’un sur l’autre', dg(box2(31, 4, 22, 17) + box2(31, 25, 22, 17))], rack: ['Rack', dg(box2(14, 11, 56, 10) + box2(14, 25, 56, 10))], fusion: ['Tuile unique', dg(box2(16, 9, 52, 28) + '<path d="M16 17H68M34 17V37M51 17V37"/>')] }],
+  inverter_layout: ['Placement des Deye', { cote: ['Côte à côte', dg(box2(18, 13, 20, 20) + box2(46, 13, 20, 20))], pile: ['L’un sur l’autre', dg(box2(31, 4, 22, 17) + box2(31, 25, 22, 17))], rack: ['Rack', dg(box2(14, 11, 56, 10) + box2(14, 25, 56, 10))], fusion: ['Tuile unique', dg(box2(16, 9, 52, 28) + '<path d="M16 17H68M34 17V37M51 17V37"/>')] }],
   inverter_style: ['Contenu des tuiles Deye', { barres: ['Barres', dg('<path d="M20 12H64M20 23H64M20 34H64" opacity=".22"/><path d="M20 12H34M20 23H28M20 34H52"/>')], liste: ['Liste', dg('<path d="M28 12H40M52 12H62M28 23H40M50 23H62M28 34H40M48 34H62"/>' + dot(20, 12) + dot(20, 23) + dot(20, 34))], jauge: ['Jauge', dg('<path d="M24 33A18 18 0 0 1 60 33" stroke-width="5" opacity=".22"/><path d="M24 33A18 18 0 0 1 42 15" stroke-width="5"/>')], ports: ['Ports', dg('<rect x="26" y="8" width="32" height="30" rx="4"/><path d="M38 13H46M30 23H35M49 23H54M38 33H46"/>')] }],
   flow_style: ['Animation des lignes', { boules: ['Boules', dg('<path d="M10 23H74" opacity=".3"/>' + dot(22, 23, 4) + dot(42, 23, 4) + dot(62, 23, 4))], fleches: ['Flèches', dg('<path d="M10 23H74" opacity=".3"/><path d="M19 18L24 23L19 28M39 18L44 23L39 28M59 18L64 23L59 28"/>')], cometes: ['Comètes', dg('<path d="M10 23H74" opacity=".3"/>' + dot(30, 23, 4) + dot(24, 23, 3.4, .5) + dot(19, 23, 2.8, .3) + dot(62, 23, 4) + dot(56, 23, 3.4, .5) + dot(51, 23, 2.8, .3))], tirets: ['Tirets', dg('<path d="M10 23H74" stroke-dasharray="8 7"/>')] }]
 };
@@ -632,14 +746,14 @@ const DEV_PAGE = [F.ent('entity'), F.sel('side', { grid: 'Côté réseau (avant 
   F.flat('Affichage à zéro', 'mdi:numeric-0-box-outline', F.row(F.bool('display_zero'), F.bool('display_zero_state'), F.num('display_zero_tolerance', 0, 1000, 1, 'W'))), F.flat('Animation', 'mdi:motion-play-outline', F.row(F.bool('inverted_animation'), F.bool('accept_negative')), F.num('calculate_flow_rate', 0, 10, .1, 'boules/s')), F.num('alert_above', 0, 100000, 50, 'W'), F.flat('Conditions de visibilité', 'mdi:eye-outline', F.obj('visibility')), NUMBERS, ACTIONS];
 const CHIP_PAGE = [F.ent('entity', true), F.text('name'), F.row(F.icon('icon'), F.color('color')), F.tpl('template'), F.row(F.num('decimals', 0, 4, 1), F.text('unit_of_measurement')), F.obj('colors'), ACTIONS];
 const BTN_PAGE = [F.text('name'), F.icon('icon'), F.any('entity'), F.act('tap_action'), F.act('hold_action'), F.act('double_tap_action')];
-const LABELS = { inverter_layout: 'Placement des deux Deye (par étages)', inverter_style: 'Contenu des tuiles Deye', flow_style: 'Animation', temperature: 'Température', rated_power: 'Puissance nominale', autonomy: 'Afficher l’autonomie (%)', fill: 'Remplir selon la charge', capacity: 'Capacité (kWh ou entité)', reserve: 'Réserve non utilisée', alert_above: 'Alerte au-dessus de', chips_position: 'Position du bandeau', colors: 'Couleur selon l’état (YAML)', voltage: 'Tension', voltage_decimals: 'Décimales de la tension', ok_state: 'État normal', show: 'Afficher', title: 'Titre', layout: 'Disposition', solar_mode: 'Panneaux', load_source: 'Valeur LOAD des Deye', clickable_entities: 'Éléments cliquables', sort_devices: 'Trier les appareils par puissance', kilo_threshold: 'Passer en kW à partir de', kilo_decimals: 'Décimales en kW', base_decimals: 'Décimales en W', keep_trailing_zeros: 'Garder les zéros finaux', unit_white_space: 'Espace avant l’unité',
+const LABELS = { inverter_count: 'Nombre d’onduleurs Deye (1 à 16)', inverter_layout: 'Placement des Deye (par étages)', inverter_style: 'Contenu des tuiles Deye', flow_style: 'Animation', temperature: 'Température', rated_power: 'Puissance nominale', autonomy: 'Afficher l’autonomie (%)', fill: 'Remplir selon la charge', capacity: 'Capacité (kWh ou entité)', reserve: 'Réserve non utilisée', alert_above: 'Alerte au-dessus de', chips_position: 'Position du bandeau', colors: 'Couleur selon l’état (YAML)', voltage: 'Tension', voltage_decimals: 'Décimales de la tension', ok_state: 'État normal', show: 'Afficher', title: 'Titre', layout: 'Disposition', solar_mode: 'Panneaux', load_source: 'Valeur LOAD des Deye', clickable_entities: 'Éléments cliquables', sort_devices: 'Trier les appareils par puissance', kilo_threshold: 'Passer en kW à partir de', kilo_decimals: 'Décimales en kW', base_decimals: 'Décimales en W', keep_trailing_zeros: 'Garder les zéros finaux', unit_white_space: 'Espace avant l’unité',
   design: 'Design', line_color: 'Couleur des lignes d’appareil', wire_width_mode: 'Épaisseur des lignes', wire_width_max: 'Épaisseur à la puissance max', include_generator: 'Compter le port GEN', include_resale: 'Compter le PV de revente', wire_width: 'Épaisseur (minimum)', dot_size: 'Taille des boules', mode: 'Affichage', transparency: 'Transparence', grey_color: 'Gris', grey_out_circles: 'Griser aussi les cercles', style_ha_card: 'CSS de la carte', style_card_content: 'CSS du dessin',
   max_power: 'Puissance qui donne la vitesse max', max_speed: 'Vitesse max', speed_curve: 'Progression', threshold: 'Aucune boule en dessous de', disable_dots: 'Désactiver les boules', entity: 'Entité', meter: 'Entité du compteur (Shelly)', meter_name: 'Nom du compteur', inverter_name: 'Nom de la valeur Deye', display: 'Valeurs affichées', name: 'Nom', icon: 'Icône', color: 'Couleur',
   consumption: 'Soutirage / décharge', production: 'Injection / charge', idle: 'Au repos', color_idle: 'Couleur au repos', color_circle: 'Couleur du cercle', color_icon: 'Colorer l’icône', color_value: 'Colorer la valeur', display_state: 'Sens affichés', invert_state: 'Inverser le signe', display_zero_tolerance: 'Compter comme zéro jusqu’à', state_alert: 'État pendant la coupure', label_alert: 'Texte affiché', icon_alert: 'Icône affichée', color_alert: 'Couleur',
   state_type: 'Valeur affichée', ring: 'Anneau solaire, réseau, batterie', subtract_devices: 'Soustraire les appareils côté maison', rows: 'Lignes affichées', grid: 'GRID', output: 'Sortie AC', load: 'LOAD', battery: 'Puissance batterie', soc: 'Charge batterie (%)', grid_scale: 'Facteur sur GRID', invert_grid: 'Inverser GRID', invert_battery: 'Inverser la batterie', pv: 'PV total (une ou plusieurs entités)', pv1: 'PV1', pv2: 'PV2', pv3: 'PV3',
   state_of_charge: 'Entité de charge (%)', state_of_charge_decimals: 'Décimales de la charge', severity_yellow: 'Jaune en dessous de', severity_red: 'Rouge en dessous de', output_name: 'Nom de la sortie', output_color: 'Couleur de la sortie', side: 'Raccordement', display_zero: 'Afficher à zéro', display_zero_state: 'Afficher la valeur 0', inverted_animation: 'Inverser le sens des boules', accept_negative: 'Garder le signe négatif',
   calculate_flow_rate: 'Débit fixe (vide = selon la puissance)', visibility: 'Conditions (YAML)', decimals: 'Décimales', unit_of_measurement: 'Unité', template: 'Template', tap_action: 'Clic', hold_action: 'Appui long', double_tap_action: 'Double clic' };
-const HELP = { capacity: 'Sert à estimer le temps restant.', rated_power: 'Échelle des barres et de la jauge.', alert_above: 'Le cercle clignote en rouge ; 0 pour désactiver.', colors: 'Exemple : Rouge: "#e5484d"', ok_state: 'Vert si toutes les entités ont cet état, rouge sinon. Sans entité, la liaison est neutre.', wire_width_max: 'La puissance max se règle dans « Boules et vitesse ».', include_resale: '', max_speed: 'Boules par seconde à cette puissance ; 0 W donne 0.', grid_scale: '1 si la valeur est juste, 10 si elle est remontée dix fois trop petite.' };
+const HELP = { inverter_count: 'Les réglages d’un Deye retiré sont gardés : ils reviennent si tu augmentes de nouveau le nombre.', capacity: 'Sert à estimer le temps restant.', rated_power: 'Échelle des barres et de la jauge.', alert_above: 'Le cercle clignote en rouge ; 0 pour désactiver.', colors: 'Exemple : Rouge: "#e5484d"', ok_state: 'Vert si toutes les entités ont cet état, rouge sinon. Sans entité, la liaison est neutre.', wire_width_max: 'La puissance max se règle dans « Boules et vitesse ».', include_resale: '', max_speed: 'Boules par seconde à cette puissance ; 0 W donne 0.', grid_scale: '1 si la valeur est juste, 10 si elle est remontée dix fois trop petite.' };
 
 /* Couleurs #hex <-> [r, v, b], puis suppression de ce qui est égal au réglage d'origine. */
 const walk = (schema, v, f) => { const o = { ...v }; for (const s of schema) { if (s.schema) { if (s.name) o[s.name] = walk(s.schema, o[s.name] || {}, f); else Object.assign(o, walk(s.schema, o, f)); } else if (s.selector?.color_rgb) o[s.name] = f(o[s.name]); } return o; };
@@ -662,7 +776,7 @@ class DeyeDualFlowCardEditor extends HTMLElement {
   /* Page ouverte : { path, title, icon, schema, def } ; path vide = racine de la configuration. */
   current() {
     const p = this.page; if (p == null) return null;
-    if (typeof p === 'number') { const [path, title, icon, schema, picks] = PAGES[p], i = path.startsWith('inverters.') ? +path.slice(10) : -1; return { path, title, icon, schema, picks, def: !path ? DEFAULTS : i >= 0 ? DEFAULTS.inverters[i] : DEFAULTS[path] }; }
+    if (typeof p === 'number') { const [path, title, icon, schema, picks] = PAGES[p], i = path.startsWith('inverters.') ? +path.slice(10) : -1; return { path, title, icon, schema, picks, def: !path ? DEFAULTS : i >= 0 ? inverter(i + 1) : DEFAULTS[path] }; }
     const [list, i] = p, item = (this.c[list] || [])[i]; if (!item) return null;
     return { list, i, title: item.name || { devices: 'Appareil ', chips: 'Info ', buttons: 'Bouton ' }[list] + (i + 1), icon: item.icon || { devices: DEVICE.icon, chips: 'mdi:information-outline', buttons: 'mdi:gesture-tap-button' }[list], schema: { devices: DEV_PAGE, chips: CHIP_PAGE, buttons: BTN_PAGE }[list], def: { devices: DEVICE, chips: CHIP, buttons: {} }[list] };
   }
@@ -673,7 +787,7 @@ class DeyeDualFlowCardEditor extends HTMLElement {
     const c = { ...this.c };
     if (q.list) { c[q.list] = [...c[q.list]]; c[q.list][q.i] = next; }
     else if (!q.path) { for (const k of names) delete c[k]; Object.assign(c, next); }
-    else if (q.path.startsWith('inverters.')) { const a = [0, 1].map(i => (c.inverters || [])[i] || {}); a[+q.path.slice(10)] = next; if (a.some(x => Object.keys(x).length)) c.inverters = a; else delete c.inverters; }
+    else if (q.path.startsWith('inverters.')) { const k = countOf(c), a = Array.from({ length: Math.max(k, (c.inverters || []).length) }, (_, i) => (c.inverters || [])[i] || {}); a[+q.path.slice(10)] = next; if (a.some(x => Object.keys(x).length)) c.inverters = a; else delete c.inverters; if (k !== countOf({ inverters: c.inverters })) c.inverter_count = k; }
     else if (Object.keys(next).length) c[q.path] = next; else delete c[q.path];
     this.emit(c);
   }
@@ -684,13 +798,13 @@ class DeyeDualFlowCardEditor extends HTMLElement {
     const key = JSON.stringify([this.page ?? null, q ? 0 : [this.c.devices, this.c.chips, this.c.buttons]]);
     if (key !== this.key) { this.key = key; this.f = null; q ? this.drawPage(q) : this.drawMenu(); }
     if (q?.picks) this.marks();
-    if (this.f && q) { this.f.hass = this._h; this.f.data = toForm(q.schema, merge(q.def, this.raw(q))); }
+    if (this.f && q) { this.f.hass = this._h; this.f.data = { ...toForm(q.schema, merge(q.def, this.raw(q))), ...(q.schema === COUNT ? { inverter_count: countOf(this.c) } : {}) }; }
   }
   drawMenu() {
     const line = (attr, icon, title, sub = '', tools = '') => `<div class="r"><button class="o" ${attr}><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${tools ? '' : '<ha-icon icon="mdi:chevron-right"></ha-icon>'}</button>${tools}</div>`;
     const items = (key, icon, word) => (this.c[key] || []).map((d, i, a) => { const t = (n, ic, l, off) => `<button class="t" data-do="${n}" data-l="${key}" data-i="${i}" aria-label="${l}" title="${l}" ${off ? 'disabled' : ''}><ha-icon icon="${ic}"></ha-icon></button>`;
       return line(`data-l="${key}" data-i="${i}"`, d.icon || icon, d.name || `${word} ${i + 1}`, key === 'devices' ? (d.side === 'home' ? 'Côté maison' : 'Côté réseau') : '', t('up', 'mdi:arrow-up', 'Monter', !i) + t('down', 'mdi:arrow-down', 'Descendre', i === a.length - 1) + t('copy', 'mdi:content-copy', 'Dupliquer') + t('del', 'mdi:delete-outline', 'Supprimer')); }).join('');
-    this.innerHTML = `<style>${EDITOR_CSS}</style><div class="ed"><h4>Carte</h4>${PAGES.slice(0, 3).map((p, i) => line(`data-p="${i}"`, p[2], p[1])).join('')}<h4>Éléments</h4>${PAGES.slice(3).map((p, i) => line(`data-p="${i + 3}"`, p[2], p[0].startsWith('inverters.') ? (this.c.inverters || [])[+p[0].slice(10)]?.name || p[1] : p[1])).join('')}
+    this.innerHTML = `<style>${EDITOR_CSS}</style><div class="ed"><h4>Carte</h4>${PAGES.slice(0, 4).map((p, i) => line(`data-p="${i}"`, p[2], p[1], i ? '' : String(countOf(this.c)))).join('')}<h4>Éléments</h4>${PAGES.map((p, i) => i < 4 || p[0].startsWith('inverters.') && +p[0].slice(10) >= countOf(this.c) ? '' : line(`data-p="${i}"`, p[2], p[0].startsWith('inverters.') ? (this.c.inverters || [])[+p[0].slice(10)]?.name || p[1] : p[1])).join('')}
       <h4>Appareils</h4>${items('devices', DEVICE.icon, 'Appareil')}<button class="add" data-add="devices"><ha-icon icon="mdi:plus"></ha-icon>Ajouter un appareil</button><h4>Bandeau d’infos</h4>${items('chips', 'mdi:information-outline', 'Info')}<button class="add" data-add="chips"><ha-icon icon="mdi:plus"></ha-icon>Ajouter une info</button><h4>Boutons</h4>${items('buttons', 'mdi:gesture-tap-button', 'Bouton')}<button class="add" data-add="buttons"><ha-icon icon="mdi:plus"></ha-icon>Ajouter un bouton</button></div>`;
     this.firstElementChild.nextElementSibling.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return; const { p, l, i, add } = b.dataset, act = b.dataset.do;
@@ -721,6 +835,6 @@ const EDITOR_CSS = `.ed fieldset{border:0;padding:0;margin:0 0 18px}.ed legend{p
 .ed .add{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;color:var(--primary-color);font-weight:500}.ed .add ha-icon{color:inherit}.ed .h{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:17px}`;
 if (!customElements.get(TYPE + '-editor')) customElements.define(TYPE + '-editor', DeyeDualFlowCardEditor);
 if (!customElements.get(TYPE)) customElements.define(TYPE, DeyeDualFlowCard);
-(window.customCards = window.customCards || []).push({ type: TYPE, name: 'Deye Dual Flow Card', description: 'Flux d’énergie de deux onduleurs Deye en parallèle : réseau, solaire, batterie, maison et appareils', preview: true, documentationURL: 'https://github.com/AnAnAs57/deye-dual-flow-card' });
+(window.customCards = window.customCards || []).push({ type: TYPE, name: 'Deye Dual Flow Card', description: 'Flux d’énergie de 1 à 16 onduleurs Deye : réseau, solaire, batterie, maison et appareils', preview: true, documentationURL: 'https://github.com/AnAnAs57/deye-dual-flow-card' });
 console.info(`%c ${TYPE} %c ${VERSION} `, 'background:#5b7fa6;color:#fff', 'background:#eee;color:#222');
 })();

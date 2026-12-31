@@ -1,6 +1,6 @@
 # Deye Dual Flow Card
 
-Carte Home Assistant de flux d'énergie pour **deux onduleurs Deye en parallèle** : réseau, solaire, batterie, maison et appareils, avec les ports GRID et LOAD de chaque onduleur.
+Carte Home Assistant de flux d'énergie pour **1 à 16 onduleurs Deye** (deux en parallèle par défaut) : réseau, solaire, batterie, maison et appareils, avec les ports GRID et LOAD de chaque onduleur.
 
 - Éditeur visuel complet, en français, avec choix en images du style, de la disposition et de l'animation
 - 13 styles, 5 dispositions, 4 animations de flux
@@ -36,6 +36,24 @@ Toutes les images montrent la même installation, avec des valeurs d'exemple. La
 | <img src="images/vertical.gif" alt="Disposition verticale" width="260"> | <img src="images/compact.gif" alt="Disposition compacte" width="380"> |
 | `layout: vertical` | `layout: compact` |
 
+## De 1 à 16 onduleurs
+
+Le nombre se règle avec un curseur dans l'éditeur (**Nombre de Deye**), ou en YAML avec `inverter_count`.
+
+| 1 Deye | 6 Deye |
+|:---:|:---:|
+| <img src="images/deye-1.gif" alt="Un seul onduleur Deye" width="380"> | <img src="images/deye-6.gif" alt="Six onduleurs Deye" width="380"> |
+| `inverter_count: 1` | `inverter_count: 6` |
+
+| 16 Deye, tuile unique |
+|:---:|
+| <img src="images/deye-16.gif" alt="Seize onduleurs Deye en tableau" width="560"> |
+| `inverter_count: 16`<br>`inverter_layout: fusion` |
+
+- Toutes les dispositions fonctionnent de 1 à 16. À partir de 8 onduleurs environ, la **Tuile unique** est la plus lisible.
+- Le détail PV1, PV2, PV3 s'affiche jusqu'à 4 onduleurs côte à côte. Au-delà, la carte montre le total PV de chaque onduleur.
+- Sans `inverter_count`, la carte prend la longueur de la liste `inverters`, ou 2 si elle est vide.
+
 ## Installation
 
 **Home Assistant 2026.11 ou plus récent (Marketplace)**
@@ -56,6 +74,7 @@ Dans ton tableau de bord : **Ajouter une carte > Par carte > Cartes de la commun
 type: custom:deye-dual-flow-card
 layout: etages
 design: degrade
+inverter_count: 2
 grid:
   entity: sensor.compteur_general
 battery:
