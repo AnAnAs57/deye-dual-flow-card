@@ -50,7 +50,7 @@ La ressource est un module JavaScript (`module`).
 
 ## Configuration
 
-Ajoute la carte depuis le sélecteur : tout se règle dans l'éditeur visuel. En YAML :
+Dans ton tableau de bord : **Ajouter une carte > Par carte > Cartes de la communauté > Deye Dual Flow Card**. La carte affiche des valeurs d'exemple tant qu'aucune entité n'est choisie, puis passe à tes capteurs. Tout se règle dans l'éditeur visuel. En YAML :
 
 ```yaml
 type: custom:deye-dual-flow-card

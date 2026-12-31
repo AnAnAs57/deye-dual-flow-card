@@ -1,6 +1,6 @@
 /* Deye Dual Flow Card — flux d'énergie de deux onduleurs Deye en parallèle. Licence MIT. */
 (() => {
-const VERSION = '1.0.0', TYPE = 'deye-dual-flow-card';
+const VERSION = '1.1.0', TYPE = 'deye-dual-flow-card';
 const MDI = {
   "mdi:weather-sunny": "M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M3.36,17L5.12,13.23C5.26,14 5.53,14.78 5.95,15.5C6.37,16.24 6.91,16.86 7.5,17.37L3.36,17M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7M20.64,17L16.5,17.36C17.09,16.85 17.62,16.22 18.04,15.5C18.46,14.77 18.73,14 18.87,13.21L20.64,17M12,22L9.59,18.56C10.33,18.83 11.14,19 12,19C12.82,19 13.63,18.83 14.37,18.56L12,22Z",
   "mdi:weather-partly-cloudy": "M12.74,5.47C15.1,6.5 16.35,9.03 15.92,11.46C17.19,12.56 18,14.19 18,16V16.17C18.31,16.06 18.65,16 19,16A3,3 0 0,1 22,19A3,3 0 0,1 19,22H6A4,4 0 0,1 2,18A4,4 0 0,1 6,14H6.27C5,12.45 4.6,10.24 5.5,8.26C6.72,5.5 9.97,4.24 12.74,5.47M11.93,7.3C10.16,6.5 8.09,7.31 7.31,9.07C6.85,10.09 6.93,11.22 7.41,12.13C8.5,10.83 10.16,10 12,10C12.7,10 13.38,10.12 14,10.34C13.94,9.06 13.18,7.86 11.93,7.3M13.55,3.64C13,3.4 12.45,3.23 11.88,3.12L14.37,1.82L15.27,4.71C14.76,4.29 14.19,3.93 13.55,3.64M6.09,4.44C5.6,4.79 5.17,5.19 4.8,5.63L4.91,2.82L7.87,3.5C7.25,3.71 6.65,4.03 6.09,4.44M18,9.71C17.91,9.12 17.78,8.55 17.59,8L19.97,9.5L17.92,11.73C18.03,11.08 18.05,10.4 18,9.71M3.04,11.3C3.11,11.9 3.24,12.47 3.43,13L1.06,11.5L3.1,9.28C3,9.93 2.97,10.61 3.04,11.3M19,18H16V16A4,4 0 0,0 12,12A4,4 0 0,0 8,16H6A2,2 0 0,0 4,18A2,2 0 0,0 6,20H19A1,1 0 0,0 20,19A1,1 0 0,0 19,18Z",
@@ -234,12 +234,28 @@ text{fill:var(--txt);font-size:13px}.v{font-weight:500;font-size:14px;fill:var(-
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.chip.btn{border:0;background:color-mix(in srgb,var(--c) 13%,var(--bg));padding:4px 14px 4px 10px;text-align:start;gap:9px}.chip small{display:block;font-size:11px;font-weight:400;line-height:1.2;color:var(--mut)}.chip b{display:block;font-size:14px;font-weight:500;line-height:1.25}.ci{width:20px;height:20px;fill:var(--c);flex:none}
 .da{fill:none;stroke:var(--c);stroke-width:calc(var(--wire) + 1px);stroke-dasharray:9 12;stroke-linecap:round}.idle .da{display:none}.arrow{fill:none;stroke:var(--c);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.t1{opacity:.5}.t2{opacity:.28}.t3{opacity:.14}.fs-tirets .ln,.fs-fleches .ln{stroke-opacity:.3}
 @keyframes al{50%{stroke-width:7;stroke-opacity:.45}}.al .bx,.al .disc{stroke:#e5484d;stroke-width:3;animation:al 1.2s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.al .bx,.al .disc{animation:none}}
-.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid color-mix(in srgb,var(--txt) 20%,transparent);border-radius:20px;background:none;color:var(--txt);font:500 14px var(--primary-font-family,Roboto,system-ui,sans-serif);cursor:pointer}`;
+.exm{margin-top:6px;text-align:center;font:13px var(--primary-font-family,Roboto,system-ui,sans-serif);color:var(--mut)}.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid color-mix(in srgb,var(--txt) 20%,transparent);border-radius:20px;background:none;color:var(--txt);font:500 14px var(--primary-font-family,Roboto,system-ui,sans-serif);cursor:pointer}`;
+
+/* ───────── Exemple : montré dans le sélecteur de cartes, et tant qu'aucune entité n'est choisie ───────── */
+const EX_STATES = Object.fromEntries(Object.entries({ grid: [1180, 'W'], meter_grid: [-1120, 'W'], meter_load: [6380, 'W'], clim: [900, 'W'], ve: [1400, 'W'], ecs: [1800, 'W'], co2: [5, '%'], volt: [53.1, 'V'], gen: [900, 'W'], etat: ['Normal'],
+  d1_grid: [-600, 'W'], d1_out: [4300, 'W'], d1_bat: [-1000, 'W'], d1_soc: [62, '%'], d1_temp: [44, '°C'], d1_pv1: [1800, 'W'], d1_pv2: [1650, 'W'], d1_pv3: [950, 'W'],
+  d2_grid: [-500, 'W'], d2_out: [3200, 'W'], d2_bat: [-800, 'W'], d2_soc: [62, '%'], d2_temp: [41, '°C'], d2_pv1: [1600, 'W'], d2_pv2: [1500, 'W'], d2_pv3: [900, 'W'] }).map(([k, [v, u]]) => ['exemple.' + k, { entity_id: 'exemple.' + k, state: String(v), attributes: u ? { unit_of_measurement: u } : {} }]));
+const exInv = i => ({ grid: `exemple.d${i}_grid`, output: `exemple.d${i}_out`, battery: `exemple.d${i}_bat`, soc: `exemple.d${i}_soc`, temperature: `exemple.d${i}_temp`, pv1: `exemple.d${i}_pv1`, pv2: `exemple.d${i}_pv2`, pv3: `exemple.d${i}_pv3`, generator: { entity: i === 1 ? 'exemple.gen' : '' } });
+const EXAMPLE = { grid: { entity: 'exemple.grid', meter: 'exemple.meter_grid' }, home: { meter: 'exemple.meter_load', subtract_devices: true }, co2: { entity: 'exemple.co2' },
+  battery: { state_of_charge: 'exemple.d1_soc', voltage: 'exemple.volt', fill: true }, sync: { entity: ['exemple.etat'] },
+  devices: [{ entity: 'exemple.clim', name: 'Clim', icon: 'mdi:hvac', color: '#26a69a' }, { entity: 'exemple.ve', name: 'Borne VE', icon: 'mdi:ev-station', color: '#00acc1' }, { entity: 'exemple.ecs', name: 'Chauffe-eau', icon: 'mdi:water-boiler', color: '#ef6c00', side: 'home' }] };
+const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
+const hasEntity = cfg => { let y = false; JSON.stringify(cfg, (k, v) => { if (typeof v === 'string' && k !== 'type' && ENTITY.test(v)) y = true; return v; }); return y; };
+/* Les réglages d'apparence sont gardés, seuls les capteurs manquants viennent de l'exemple. */
+const withExample = cfg => { const o = { ...cfg };
+  for (const k of ['grid', 'home', 'co2', 'battery', 'sync']) { o[k] = { ...cfg[k] }; for (const q in EXAMPLE[k]) if (o[k][q] == null || o[k][q] === '' || Array.isArray(o[k][q]) && !o[k][q].length) o[k][q] = EXAMPLE[k][q]; }
+  o.inverters = [1, 2].map(i => { const a = (cfg.inverters || [])[i - 1] || {}, e = exInv(i); return { ...a, ...e, generator: { ...a.generator, ...e.generator } }; });
+  if (!(cfg.devices || []).length) o.devices = EXAMPLE.devices; o.clickable_entities = false; return o; };
 
 /* ───────── Carte ───────── */
 class DeyeDualFlowCard extends HTMLElement {
   setConfig(cfg) {
-    const c = full(cfg);
+    this.example = !hasEntity(cfg); const c = full(this.example ? withExample(cfg) : cfg);
     if (!LAYOUTS[c.layout]) throw new Error('layout : ' + Object.keys(LAYOUTS).join(', '));
     if (!DESIGNS[c.design]) throw new Error('design : ' + Object.keys(DESIGNS).join(', '));
     for (const [k, l] of [['inverter_layout', ['cote', 'pile', 'fusion', 'rack']], ['inverter_style', ['liste', 'barres', 'jauge', 'ports']], ['flow_style', ['boules', 'tirets', 'fleches', 'cometes']]]) if (!l.includes(c[k])) throw new Error(k + ' : ' + l.join(', '));
@@ -253,10 +269,11 @@ class DeyeDualFlowCard extends HTMLElement {
     if (!old) this.subscribe();
     if (!old || old.locale !== h.locale || this.ids.some(i => old.states[i] !== h.states[i])) this.update();
   }
+  get states() { return this.example ? EX_STATES : this._h.states; }
   getCardSize() { return { vertical: 16, compact: 8 }[this.c?.layout] || 10; }
   getGridOptions() { return { columns: ['vertical', 'compact'].includes(this.c?.layout) ? 12 : 18, rows: 'auto', min_columns: 6 }; }
   static getConfigElement() { return document.createElement(TYPE + '-editor'); }
-  static getStubConfig() { return { layout: 'original', design: 'classique' }; }
+  static getStubConfig() { return { layout: 'etages', design: 'degrade', inverter_style: 'barres', solar_mode: 'detail', wire_width_mode: 'puissance', kilo_decimals: 1 }; }
 
   /* ── Templates des infos secondaires ── */
   subscribe() {
@@ -270,7 +287,7 @@ class DeyeDualFlowCard extends HTMLElement {
   /* ── Lecture et mise en forme ── */
   num(id) {
     if (Array.isArray(id)) return sum(...id.map(x => this.num(x)), null);
-    const s = id && this._h.states[id]; if (!s) return null; const v = parseFloat(s.state); if (!isFinite(v)) return null;
+    const s = id && this.states[id]; if (!s) return null; const v = parseFloat(s.state); if (!isFinite(v)) return null;
     return v * ({ kW: 1000, MW: 1e6 }[s.attributes.unit_of_measurement] || 1);
   }
   nf(v, d, keep = this.c.keep_trailing_zeros) { const l = this._h.locale?.language || this._h.language || 'fr'; return new Intl.NumberFormat(l, { minimumFractionDigits: keep ? d : 0, maximumFractionDigits: d }).format(Object.is(Math.round(v * 10 ** d), -0) ? 0 : v); }
@@ -283,7 +300,7 @@ class DeyeDualFlowCard extends HTMLElement {
   secondary(raw) {
     if (!raw) return ''; const s = merge(SECONDARY, raw);
     if (s.template && s.template.trim()) return (this.tpl[s.template] || '').trim();
-    const st = s.entity && this._h.states[s.entity]; if (!st) return ''; let v = parseFloat(st.state); const unit = s.unit_of_measurement || st.attributes.unit_of_measurement || '';
+    const st = s.entity && this.states[s.entity]; if (!st) return ''; let v = parseFloat(st.state); const unit = s.unit_of_measurement || st.attributes.unit_of_measurement || '';
     if (!isFinite(v) || !/^[-+\d.eE]+$/.test(st.state)) return ['unavailable', 'unknown'].includes(st.state) ? '' : this._h.formatEntityState?.(st) || st.state;
     if (!s.accept_negative) v = Math.abs(v);
     if (Math.abs(v) <= s.display_zero_tolerance && !(v === 0 && s.display_zero)) return '';
@@ -291,9 +308,9 @@ class DeyeDualFlowCard extends HTMLElement {
     if (!s.unit_of_measurement && ['W', 'kW'].includes(unit)) return this.power(unit === 'kW' ? v * 1000 : v, { decimals: raw.decimals, unit_white_space: s.unit_white_space });
     return this.nf(v, s.decimals, raw.decimals != null) + (unit ? (s.unit_white_space ? '\u00a0' : '') + unit : '');
   }
-  chipSum(q) { const v = q.entity.map(i => parseFloat(this._h.states[i]?.state)).filter(isFinite); return v.length ? this.nf(v.reduce((a, b) => a + b, 0), q.decimals) + '\u00a0' + (q.unit_of_measurement || this._h.states[q.entity[0]]?.attributes.unit_of_measurement || '') : ''; }
+  chipSum(q) { const v = q.entity.map(i => parseFloat(this.states[i]?.state)).filter(isFinite); return v.length ? this.nf(v.reduce((a, b) => a + b, 0), q.decimals) + '\u00a0' + (q.unit_of_measurement || this.states[q.entity[0]]?.attributes.unit_of_measurement || '') : ''; }
   visible(list) {
-    const one = c => { const s = this._h.states[c.entity]?.state, a = v => [].concat(v).map(String), k = c.condition || (c.entity ? 'state' : '');
+    const one = c => { const s = this.states[c.entity]?.state, a = v => [].concat(v).map(String), k = c.condition || (c.entity ? 'state' : '');
       if (k === 'and') return (c.conditions || []).every(one); if (k === 'or') return (c.conditions || []).some(one); if (k === 'not') return !(c.conditions || []).some(one);
       if (k === 'state') return c.state != null ? a(c.state).includes(s) : c.state_not != null ? !a(c.state_not).includes(s) : true;
       if (k === 'numeric_state') { const n = parseFloat(s); return isFinite(n) && (c.above == null || n > +c.above) && (c.below == null || n < +c.below); }
@@ -317,7 +334,7 @@ class DeyeDualFlowCard extends HTMLElement {
     if (c.home.subtract_devices) { const s = m.dev.filter(q => q.x.side === 'home').reduce((a, q) => a + (q.v || 0), 0); m.hD = m.dL == null ? null : Math.max(0, m.dL - s); m.hM = m.mL == null ? null : Math.max(0, m.mL - s); } else { m.hD = m.dL; m.hM = m.mL; }
     const f = N(c.co2.entity); m.clean = f == null ? null : c.co2.invert_state ? f : 100 - f; m.co2 = m.clean == null || m.grid == null ? null : Math.max(0, m.grid) * m.clean / 100;
     m.rpv = N(c.resale.entity); m.rac = N(c.resale.output);
-    const po = c.grid.power_outage; m.out = !!po.entity && this._h.states[po.entity]?.state === String(po.state_alert);
+    const po = c.grid.power_outage; m.out = !!po.entity && this.states[po.entity]?.state === String(po.state_alert);
     return m;
   }
 
@@ -406,7 +423,7 @@ class DeyeDualFlowCard extends HTMLElement {
         if (h.secondary_info || (h.autonomy && !one)) nodes += T('home2', x, y + hh + (pos && !(tile && !dbl) ? 32 : 16), 'x m halo');
         grow(x - hw, y - hh, x + hw, y + hh + (pos ? 38 : 4));
       } else {
-        const [cfg, ent, color] = node[k], nm = esc(cfg.name || (this._h.states[[].concat(ent)[0]]?.attributes.friendly_name ?? '')), ic = cfg.icon || 'mdi:battery-50', two = cfg.display_state === 'two_way';
+        const [cfg, ent, color] = node[k], nm = esc(cfg.name || (this.states[[].concat(ent)[0]]?.attributes.friendly_name ?? '')), ic = cfg.icon || 'mdi:battery-50', two = cfg.display_state === 'two_way';
         const small = kind === 'small', mini = kind === 'mini', r = small ? n[k].r || 28 : mini ? 30 : kind === 'grid' ? 44 : 40, has2 = !!cfg.secondary_info || k === 'bat';
         let g = open(k, cfg, ent, color, c.layout === 'etages' && c.solar_total.show && /^(pv|m\d|gen)/.test(k) ? 'insun' : '');
         const lab = (p, r0) => { const [lx, ly, a] = { t: [x, y - r0 - 8, 'm'], b: [x, y + r0 + 17, 'm'], r: [x + r0 + 8, y + 5, ''], l: [x - r0 - 8, y + 5, 'e'] }[p]; const w = nm.replace(/&#\d+;/g, '_').length * 6.6; grow(a === 'm' ? lx - w / 2 : a ? lx - w : lx, ly - 13, a === 'm' ? lx + w / 2 : a ? lx : lx + w, ly + 4); return `<text x="${lx}" y="${ly}" class="s ${a}">${nm}</text>`; };
@@ -446,10 +463,10 @@ class DeyeDualFlowCard extends HTMLElement {
       }
     }
     const P = 6, W = box[2] - box[0] + 2 * P, H = box[3] - box[1] + 2 * P;
-    const btn = c.buttons.map((b, i) => { this.info['btn' + i] = { cfg: b, ent: b.entity }; return `<button class="btn" data-k="btn${i}">${b.icon ? `<ha-icon icon="${esc(b.icon)}" style="--mdc-icon-size:20px"></ha-icon>` : ''}${esc(b.name || (b.icon ? '' : this._h.states[b.entity]?.attributes.friendly_name || 'Ouvrir'))}</button>`; }).join('');
-    const chips = c.chips.length ? `<div class="chips">${c.chips.map((q, i) => { this.info['chip' + i] = { cfg: q, ent: [].concat(q.entity)[0] }; return `<button class="chip btn" data-k="chip${i}" style="--c:${esc(hex(q.color))}">${q.icon ? `<svg class="ci" viewBox="0 0 24 24"><path data-icon="${esc(q.icon)}" d="${MDI[q.icon] || ''}"/></svg>` : ''}<span><small>${esc(q.name || this._h.states[[].concat(q.entity)[0]]?.attributes.friendly_name || '')}</small><b></b></span></button>`; }).join('')}</div>` : '';
+    const btn = c.buttons.map((b, i) => { this.info['btn' + i] = { cfg: b, ent: b.entity }; return `<button class="btn" data-k="btn${i}">${b.icon ? `<ha-icon icon="${esc(b.icon)}" style="--mdc-icon-size:20px"></ha-icon>` : ''}${esc(b.name || (b.icon ? '' : this.states[b.entity]?.attributes.friendly_name || 'Ouvrir'))}</button>`; }).join('');
+    const chips = c.chips.length ? `<div class="chips">${c.chips.map((q, i) => { this.info['chip' + i] = { cfg: q, ent: [].concat(q.entity)[0] }; return `<button class="chip btn" data-k="chip${i}" style="--c:${esc(hex(q.color))}">${q.icon ? `<svg class="ci" viewBox="0 0 24 24"><path data-icon="${esc(q.icon)}" d="${MDI[q.icon] || ''}"/></svg>` : ''}<span><small>${esc(q.name || this.states[[].concat(q.entity)[0]]?.attributes.friendly_name || '')}</small><b></b></span></button>`; }).join('')}</div>` : '';
     this.stop(); if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
-    this.shadowRoot.innerHTML = `<style>${BASE_CSS}${D.css}</style><ha-card>${c.title ? `<h2>${esc(c.title)}</h2>` : ''}${c.chips_position === 'haut' ? chips : ''}<svg class="${c.wire_width_mode === 'puissance' ? 'pw' : ''} fs-${c.flow_style}" style="--wire:${+c.wire_width}px;max-width:${Math.round(W * 1.3)}px" viewBox="${box[0] - P} ${box[1] - P} ${W} ${H}" role="group" aria-label="Flux d'énergie des deux onduleurs">${back}<g>${edges}</g>${nodes}${later}</svg>${c.chips_position === 'haut' ? '' : chips}${btn ? `<div class="btns">${btn}</div>` : ''}</ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${BASE_CSS}${D.css}</style><ha-card>${c.title ? `<h2>${esc(c.title)}</h2>` : ''}${c.chips_position === 'haut' ? chips : ''}<svg class="${c.wire_width_mode === 'puissance' ? 'pw' : ''} fs-${c.flow_style}" style="--wire:${+c.wire_width}px;max-width:${Math.round(W * 1.3)}px" viewBox="${box[0] - P} ${box[1] - P} ${W} ${H}" role="group" aria-label="Flux d'énergie des deux onduleurs">${back}<g>${edges}</g>${nodes}${later}</svg>${c.chips_position === 'haut' ? '' : chips}${btn ? `<div class="btns">${btn}</div>` : ''}${this.example ? '<div class="exm">Valeurs d’exemple</div>' : ''}</ha-card>`;
     const root = this.shadowRoot, card = root.querySelector('ha-card'), svg = root.querySelector('svg:not(.ci)');
     if (c.style_ha_card) card.style.cssText += ';' + c.style_ha_card; if (c.style_card_content) svg.style.cssText += ';' + c.style_card_content;
     this.t = {}; root.querySelectorAll('[data-t]').forEach(x => this.t[x.dataset.t] = x); this.nd = {};
@@ -534,11 +551,11 @@ class DeyeDualFlowCard extends HTMLElement {
     two('grid', m.grid, c.grid, '→', '←'); this.set('grid2', this.secondary(c.grid.secondary_info));
     const po = c.grid.power_outage; this.setIcon('grid', m.out ? po.icon_alert : c.grid.icon); if (m.out) { tint('grid', hex(po.color_alert)); this.set('grid', po.label_alert); this.set('gridw', ''); }
     two('bat', m.bat, c.battery, '↑', '↓'); const soc = m.soc == null ? '' : this.nf(m.soc, c.battery.state_of_charge_decimals) + '\u00a0%', b2 = c.battery.secondary_info && this.secondary(c.battery.secondary_info); const bv = this.num(c.battery.voltage), volt = bv == null ? '' : this.nf(bv, c.battery.voltage_decimals, true) + '\u00a0V';
-    const cap = typeof c.battery.capacity === 'string' && c.battery.capacity.includes('.') && this._h.states[c.battery.capacity] ? parseFloat(this._h.states[c.battery.capacity].state) : +c.battery.capacity; let left = '';
+    const cap = typeof c.battery.capacity === 'string' && c.battery.capacity.includes('.') && this.states[c.battery.capacity] ? parseFloat(this.states[c.battery.capacity].state) : +c.battery.capacity; let left = '';
     if (cap > 0 && m.soc != null && Math.abs(m.bat) > 100) { const hrs = (m.bat > 0 ? Math.max(0, m.soc - c.battery.reserve) : 100 - m.soc) / 100 * cap * 1000 / Math.abs(m.bat); left = hrs > 99 ? '> 99\u00a0h' : Math.floor(hrs) + '\u00a0h' + (hrs < 10 ? '\u00a0' + String(Math.floor(hrs % 1 * 60)).padStart(2, '0') : ''); }
     this.set('batv', this.t.batv?.classList.contains('e') ? left || volt : [volt, left].filter(Boolean).join(' · '));
     const fl = this.shadowRoot.querySelector('[data-fill]'); if (fl && m.soc != null) { const L = +fl.dataset.l, h = L * Math.min(100, Math.max(0, m.soc)) / 100; if (fl.dataset.fill === 'h') fl.setAttribute('width', h); else { fl.setAttribute('height', h); fl.setAttribute('y', +fl.dataset.p + L - h); } } this.set('bat2', (b2 || soc) + (volt && !this.t.batv ? ' · ' + volt : ''));
-    const sy = [].concat(c.sync.entity || []).map(i => this._h.states[i]?.state); if (this.nd.sync && sy.length) { const ok = sy.every(x => x === String(c.sync.ok_state)); tint('sync', ok ? '#2e9e5b' : '#e5484d'); this.setIcon('sync', ok ? 'mdi:link-variant' : 'mdi:link-variant-off'); }
+    const sy = [].concat(c.sync.entity || []).map(i => this.states[i]?.state); if (this.nd.sync && sy.length) { const ok = sy.every(x => x === String(c.sync.ok_state)); tint('sync', ok ? '#2e9e5b' : '#e5484d'); this.setIcon('sync', ok ? 'mdi:link-variant' : 'mdi:link-variant-off'); }
     if (m.soc != null) { if (!c.battery.icon) { const s = Math.round(m.soc / 10) * 10; this.setIcon('bat', s >= 100 ? 'mdi:battery' : 'mdi:battery-' + Math.max(10, s)); } if (this.t.bat2) this.t.bat2.style.fill = m.soc < c.battery.severity_red ? '#e53935' : m.soc < c.battery.severity_yellow ? '#c98a00' : ''; }
     [...L.map((q, i) => ['L' + i, q]), ...R.map((q, i) => ['R' + i, q])].forEach(([k, q]) => { this.set(k, q.zero && !q.x.display_zero_state ? '' : this.power(q.v, q.x)); this.set(k + '2', this.secondary(q.x.secondary_info)); this.nd[k]?.classList.toggle('al', q.x.alert_above > 0 && q.v >= q.x.alert_above); tint(k, q.zero && (hex(q.x.color_idle) || grey) || hex(q.x.color)); this.flow(k, q.v, q.x); });
     if (c.co2.state_type === 'percentage') this.set('co2', m.clean == null ? '–' : this.nf(m.clean, c.co2.decimals ?? 0) + '\u00a0%'); else P('co2', m.co2, c.co2); this.set('co22', this.secondary(c.co2.secondary_info));
@@ -556,7 +573,7 @@ class DeyeDualFlowCard extends HTMLElement {
     if (this.ed.gs) { const sb = sum(d[0].bat, d[1].bat); this.flow('gs', m.dG); this.flow('ls', m.dL); this.flow('bs', sb == null ? null : -sb); P('duog', m.dG); P('duol', m.dL); P('duob', sb); P('duop', sum(d[0].pv, d[1].pv)); P('duoo', sum(d[0].o, d[1].o)); }
     this.shadowRoot.querySelectorAll('[data-bar]').forEach(b => { const i = +b.dataset.bar[3], v = { g: d[i].g, l: d[i].l, o: d[i].o, p: d[i].pv, b: d[i].bat }[b.dataset.bar[4]]; b.setAttribute('width', 107 * Math.min(1, Math.abs(v || 0) / (c.inverters[i].rated_power || 12000))); });
     this.shadowRoot.querySelectorAll('[data-gauge]').forEach(b => { const i = +b.dataset.gauge[3], p = 100 * Math.min(1, Math.max(0, d[i].l || 0) / (c.inverters[i].rated_power || 12000)); b.setAttribute('stroke-dasharray', `${p} 200`); b.style.display = p < .5 ? 'none' : ''; b.style.stroke = p > 90 ? '#e5484d' : p > 70 ? '#f59e0b' : ''; });
-    c.chips.forEach((q, i) => { const el = this.nd['chip' + i]; if (!el) return; const st = this._h.states[[].concat(q.entity)[0]]?.state, v = q.template ? (this.tpl[q.template] || '').trim() : Array.isArray(q.entity) ? this.chipSum(q) : this.secondary({ ...q, unit_of_measurement: q.unit_of_measurement || undefined }); el.querySelector('b').textContent = v || '–';
+    c.chips.forEach((q, i) => { const el = this.nd['chip' + i]; if (!el) return; const st = this.states[[].concat(q.entity)[0]]?.state, v = q.template ? (this.tpl[q.template] || '').trim() : Array.isArray(q.entity) ? this.chipSum(q) : this.secondary({ ...q, unit_of_measurement: q.unit_of_measurement || undefined }); el.querySelector('b').textContent = v || '–';
       const k = q.colors && Object.keys(q.colors).find(x => x.toLowerCase() === String(st).toLowerCase()); el.style.setProperty('--c', hex(k ? q.colors[k] : q.color)); });
     /* Anneau : part du solaire, du réseau et de la batterie dans ce qui entre */
     const src = { s: Math.max(0, sum(d[0].pv, d[1].pv, d[0].gen, d[1].gen) || 0), g: Math.max(0, m.dG || 0), b: Math.max(0, m.bat || 0) }, tot = src.s + src.g + src.b; let o = 0;
@@ -704,6 +721,6 @@ const EDITOR_CSS = `.ed fieldset{border:0;padding:0;margin:0 0 18px}.ed legend{p
 .ed .add{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;color:var(--primary-color);font-weight:500}.ed .add ha-icon{color:inherit}.ed .h{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:17px}`;
 if (!customElements.get(TYPE + '-editor')) customElements.define(TYPE + '-editor', DeyeDualFlowCardEditor);
 if (!customElements.get(TYPE)) customElements.define(TYPE, DeyeDualFlowCard);
-(window.customCards = window.customCards || []).push({ type: TYPE, name: 'Deye Dual Flow Card', description: 'Flux GRID / LOAD de deux onduleurs Deye, maison doublée', preview: false });
+(window.customCards = window.customCards || []).push({ type: TYPE, name: 'Deye Dual Flow Card', description: 'Flux d’énergie de deux onduleurs Deye en parallèle : réseau, solaire, batterie, maison et appareils', preview: true, documentationURL: 'https://github.com/AnAnAs57/deye-dual-flow-card' });
 console.info(`%c ${TYPE} %c ${VERSION} `, 'background:#5b7fa6;color:#fff', 'background:#eee;color:#222');
 })();
