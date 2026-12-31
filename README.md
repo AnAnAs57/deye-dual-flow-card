@@ -50,6 +50,18 @@ Dans la disposition par étages, le côté réseau et le côté maison se placen
 | <img src="images/vertical.gif" alt="Disposition verticale" width="260"> | <img src="images/compact.gif" alt="Disposition compacte" width="380"> |
 | `layout: vertical` | `layout: compact` |
 
+## Répartition sous la maison
+
+La part du solaire, du réseau et de la batterie s'affiche en anneau autour de la maison (`ring`). Elle peut aussi s'afficher en dessous, avec les pourcentages, dans 8 designs :
+
+<img src="images/maison-repartition.png" alt="Huit designs de répartition sous la maison" width="820">
+
+```yaml
+home:
+  ring: true
+  mix: jauges  # aucun, pourcentages, pastilles, icones, liste, barre, jauges, anneaux, colonnes
+```
+
 ## De 1 à 16 onduleurs
 
 Le nombre se règle avec un curseur dans l'éditeur (**Nombre de Deye**), ou en YAML avec `inverter_count`.

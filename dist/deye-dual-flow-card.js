@@ -1,6 +1,6 @@
 /* Deye Dual Flow Card — flux d'énergie de 1 à 16 onduleurs Deye en parallèle. Licence MIT. */
 (() => {
-const VERSION = '1.3.0', TYPE = 'deye-dual-flow-card';
+const VERSION = '1.4.0', TYPE = 'deye-dual-flow-card';
 const MDI = {
   "mdi:weather-sunny": "M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M3.36,17L5.12,13.23C5.26,14 5.53,14.78 5.95,15.5C6.37,16.24 6.91,16.86 7.5,17.37L3.36,17M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7M20.64,17L16.5,17.36C17.09,16.85 17.62,16.22 18.04,15.5C18.46,14.77 18.73,14 18.87,13.21L20.64,17M12,22L9.59,18.56C10.33,18.83 11.14,19 12,19C12.82,19 13.63,18.83 14.37,18.56L12,22Z",
   "mdi:weather-partly-cloudy": "M12.74,5.47C15.1,6.5 16.35,9.03 15.92,11.46C17.19,12.56 18,14.19 18,16V16.17C18.31,16.06 18.65,16 19,16A3,3 0 0,1 22,19A3,3 0 0,1 19,22H6A4,4 0 0,1 2,18A4,4 0 0,1 6,14H6.27C5,12.45 4.6,10.24 5.5,8.26C6.72,5.5 9.97,4.24 12.74,5.47M11.93,7.3C10.16,6.5 8.09,7.31 7.31,9.07C6.85,10.09 6.93,11.22 7.41,12.13C8.5,10.83 10.16,10 12,10C12.7,10 13.38,10.12 14,10.34C13.94,9.06 13.18,7.86 11.93,7.3M13.55,3.64C13,3.4 12.45,3.23 11.88,3.12L14.37,1.82L15.27,4.71C14.76,4.29 14.19,3.93 13.55,3.64M6.09,4.44C5.6,4.79 5.17,5.19 4.8,5.63L4.91,2.82L7.87,3.5C7.25,3.71 6.65,4.03 6.09,4.44M18,9.71C17.91,9.12 17.78,8.55 17.59,8L19.97,9.5L17.92,11.73C18.03,11.08 18.05,10.4 18,9.71M3.04,11.3C3.11,11.9 3.24,12.47 3.43,13L1.06,11.5L3.1,9.28C3,9.93 2.97,10.61 3.04,11.3M19,18H16V16A4,4 0 0,0 12,12A4,4 0 0,0 8,16H6A2,2 0 0,0 4,18A2,2 0 0,0 6,20H19A1,1 0 0,0 20,19A1,1 0 0,0 19,18Z",
@@ -55,7 +55,7 @@ const DEFAULTS = {
     color_icon: true, color_value: false, color_circle: 'dynamique', display_state: 'one_way', invert_state: false, display_zero_tolerance: 0,
     power_outage: { entity: '', state_alert: 'on', label_alert: 'Coupure', icon_alert: 'mdi:transmission-tower-off', color_alert: '#db4437' } },
   co2: { entity: '', name: 'CO₂', icon: 'mdi:leaf', color: '#0f9d58', color_icon: true, color_value: false, state_type: 'power', invert_state: false },
-  home: { meter: '', meter_name: 'Compteur', inverter_name: 'Deye', display: 'double', name: 'Maison', icon: 'mdi:home', color: GREEN, color_icon: true, color_value: false, ring: true, autonomy: false, subtract_devices: false },
+  home: { meter: '', meter_name: 'Compteur', inverter_name: 'Deye', display: 'double', name: 'Maison', icon: 'mdi:home', color: GREEN, color_icon: true, color_value: false, ring: true, mix: 'aucun', autonomy: false, subtract_devices: false },
   battery: { entity: '', state_of_charge: '', voltage: '', voltage_decimals: 1, fill: false, capacity: '', reserve: 10, name: 'Batterie', icon: '', color: { consumption: PINK, production: '#4db6ac', idle: '' }, color_icon: true, color_value: false, color_circle: 'consumption',
     display_state: 'one_way', invert_state: false, display_zero_tolerance: 0, state_of_charge_decimals: 0, severity_yellow: 0, severity_red: 0 },
   solar_total: { show: true, name: 'Solaire', color: AMBER, entity: '', include_generator: true, include_resale: false },
@@ -107,6 +107,17 @@ const curve = (d, R = 34) => {
    a = { L, R : nombre d'appareils côté réseau / maison, co2, gen: [bool, bool], mppt, resale, double, tile }
    n[clé] = { x, y, k: genre, pos: place du nom, w: largeur de tuile } ; e[clé] = tracé, de centre à centre */
 const split = (n, f) => { const up = Math.floor(n / 2); for (let i = 0; i < n; i++) f(i, i < up, i < up ? up - i : i - up + 1); };
+/* Répartition solaire / réseau / batterie sous la maison : [largeur, hauteur, dessin]. q : [clé, nom, couleur, icône] ; x, y : coin haut gauche. */
+const MIX = {
+  pourcentages: [154, 20, (q, x, y, T) => q.map(([k, , c], i) => `<circle cx="${x + 10 + i * 50}" cy="${y + 10}" r="3.5" fill="${c}"/>${T('mx' + k, x + 17 + i * 50, y + 14, 'x', '', 32)}`).join('')],
+  pastilles: [138, 24, (q, x, y, T) => q.map(([k, , c], i) => `<rect x="${x + 2 + i * 46}" y="${y + 2}" width="42" height="20" rx="10" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="1.2"/>${T('mx' + k, x + 23 + i * 46, y + 16, 'v m', '', 36)}`).join('')],
+  icones: [126, 42, (q, x, y, T, icon) => q.map(([k, , c, ic], i) => icon('', ic, x + 21 + i * 42, y + 13, 19, `style="fill:${c}"`) + T('mx' + k, x + 21 + i * 42, y + 37, 'v m', '', 38)).join('')],
+  liste: [118, 62, (q, x, y, T) => q.map(([k, nm, c], i) => `<circle cx="${x + 12}" cy="${y + 13 + i * 18}" r="4" fill="${c}"/><text x="${x + 21}" y="${y + 17 + i * 18}" class="x">${nm}</text>${T('mx' + k, x + 110, y + 17 + i * 18, 'v e', '', 36)}`).join('')],
+  barre: [158, 38, (q, x, y, T) => `<clipPath id="mxc"><rect x="${x + 6}" y="${y + 6}" width="146" height="10" rx="5"/></clipPath><g clip-path="url(#mxc)"><rect x="${x + 6}" y="${y + 6}" width="146" height="10" fill="var(--mut)" fill-opacity=".18"/>${q.map(([k, , c]) => `<rect data-mx="${k}" data-m="x" data-l="146" data-o="${x + 6}" x="${x + 6}" y="${y + 6}" width="0" height="10" fill="${c}"/>`).join('')}</g>` + q.map(([k, , c], i) => `<circle cx="${x + 12 + i * 50}" cy="${y + 28}" r="3.5" fill="${c}"/>${T('mx' + k, x + 19 + i * 50, y + 32, 'x', '', 32)}`).join('')],
+  jauges: [142, 62, (q, x, y, T, icon) => q.map(([k, , c, ic], i) => { const Y = y + 13 + i * 18; return icon('', ic, x + 14, Y, 15, `style="fill:${c}"`) + `<rect x="${x + 28}" y="${Y - 3}" width="68" height="6" rx="3" fill="var(--mut)" fill-opacity=".18"/><rect data-mx="${k}" data-m="w" data-l="68" x="${x + 28}" y="${Y - 3}" width="0" height="6" rx="3" fill="${c}"/>${T('mx' + k, x + 136, Y + 4, 'v e', '', 36)}`; }).join('')],
+  anneaux: [144, 62, (q, x, y, T, icon) => q.map(([k, , c, ic], i) => { const X = x + 25 + i * 47, Y = y + 23; return `<circle cx="${X}" cy="${Y}" r="18" fill="none" stroke="var(--mut)" stroke-opacity=".18" stroke-width="5"/><circle data-mx="${k}" data-m="r" cx="${X}" cy="${Y}" r="18" pathLength="100" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="0 200" transform="rotate(-90 ${X} ${Y})"/>${icon('', ic, X, Y, 16, `style="fill:${c}"`)}${T('mx' + k, X, y + 58, 'v m', '', 42)}`; }).join('')],
+  colonnes: [144, 76, (q, x, y, T, icon) => q.map(([k, , c, ic], i) => { const X = x + 26 + i * 46; return `<rect x="${X - 7}" y="${y + 18}" width="14" height="36" rx="4" fill="var(--mut)" fill-opacity=".18"/><rect data-mx="${k}" data-m="h" data-l="36" data-o="${y + 54}" x="${X - 7}" y="${y + 54}" width="14" height="0" rx="4" fill="${c}"/>${T('mx' + k, X, y + 14, 'v m', '', 40)}${icon('', ic, X, y + 65, 14, `style="fill:${c}"`)}`; }).join('')]
+};
 /* Hauteur d'arrivée GRID et de départ LOAD (disposition par étages). */
 const SIDE = { haut: -1, milieu: 0, bas: 1 };
 /* Tracé H/V à partir de points [x, y, rayon], sans point double ni aligné. */
@@ -152,7 +163,7 @@ const LAYOUTS = {
       if (a.gen[i]) { n['gen' + i] = { x: gx[i], y: Y, k: 'small', w: 52, r: 26 }; e['gen' + i] = pile ? `M${gx[i]} ${Y}V${I.y - 43}H${C}` : `M${gx[i]} ${Y}V180@21H${i ? x + 34 : x - 34}@21V${I.y}`; }
     });
     n.lmeter = { x: H, y: Gl, k: 'meter', tag: 'LOAD' }; n.home = { x: H, y: Gl + 125, k: 'home', one: true }; e.load = `M${H} ${Gl}V${Gl + 125}`;
-    for (let i = 0; i < a.R; i++) { const x = H + (i - (a.R - 1) / 2) * (a.tile ? 140 : 104), y = Gl + 270; n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = x === H ? `M${H} ${Gl + 125}V${y}` : `M${H} ${Gl + 125}V${Gl + 203}@21H${x}@21V${y}`; }
+    for (let i = 0; i < a.R; i++) { const x = H + (i - (a.R - 1) / 2) * (a.tile ? 140 : 104), y = Gl + 270 + a.mh; n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = x === H ? `M${H} ${Gl + 125}V${y}` : `M${H} ${Gl + 125}V${Gl + 203 + a.mh}@21H${x}@21V${y}`; }
     if (a.resale) { const y = Z + 152, x = arr === 'fusion' ? C - 40 : C; n.rpv = { x: x - 66, y, k: 'mini', pos: 'b' }; n.rac = { x: x + 66, y, k: 'mini', pos: 'b' }; e.sale = `M${x - 66} ${y}H${x + 66}`; }
     return { n, e };
   },
@@ -172,6 +183,9 @@ const LAYOUTS = {
     if (a.gen[1]) { n.gen1 = { x: 206, y: 535, k: 'small' }; e.gen1 = 'M206 535H310V430'; }
     if (a.total) n.stotal = { x: 690, y: 45, k: 'meter', w: 126 };
     if (a.resale) { n.rpv = { x: 440, y: 630, k: 'mini', pos: 'l' }; n.rac = { x: 580, y: 630, k: 'mini', pos: 'r' }; e.sale = 'M440 630H580'; }
+    if (a.mh) { /* place pour la répartition : tout ce qui est sous la maison descend */
+      const Y = v => +v > G + 60 ? +v + a.mh + 20 : +v; for (const k in n) n[k].y = Y(n[k].y);
+      for (const k in e) e[k] = e[k].replace(/([MHVC])([^MHVC]+)/g, (_, t, v) => t === 'H' ? _ : t === 'V' ? 'V' + Y(v) : t + v.trim().split(/ +/).map((z, i) => i % 2 ? Y(z) : z).join(' ')); }
     return { n, e };
   },
   face(a) {
@@ -182,8 +196,8 @@ const LAYOUTS = {
     n.inv0 = { x: 195, y: Y, k: 'inv' }; n.inv1 = { x: 505, y: Y, k: 'inv' }; e.g0 = `M350 185H195V${Y}`; e.g1 = `M350 185H505V${Y}`;
     n.home = { x: 350, y: Y, k: 'home', pos: 'b' }; e.l0 = `M195 ${Y}H350`; e.l1 = `M505 ${Y}H350`;
     const per = a.tile ? 2 : 3, rows = Math.ceil(a.R / per);
-    for (let i = 0; i < a.R; i++) { const r = Math.floor(i / per), c = Math.min(per, a.R - r * per), x = 350 + (i % per - (c - 1) / 2) * (a.tile ? 138 : 92), y = Y + 190 + r * 105; n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = x === 350 ? `M350 ${Y}V${y}` : `M350 ${Y}V${Y + 135}H${x}V${y}`; }
-    const B = Y + 185 + rows * 120; n.bat = { x: 350, y: B, k: 'std', pos: 'b' }; e.b0 = `M195 ${Y}V${B}H350`; e.b1 = `M505 ${Y}V${B}H350`;
+    for (let i = 0; i < a.R; i++) { const r = Math.floor(i / per), c = Math.min(per, a.R - r * per), x = 350 + (i % per - (c - 1) / 2) * (a.tile ? 138 : 92), y = Y + 190 + a.mh + r * 105; n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = x === 350 ? `M350 ${Y}V${y}` : `M350 ${Y}V${Y + 135 + a.mh}H${x}V${y}`; }
+    const B = Y + 185 + a.mh + rows * 120; n.bat = { x: 350, y: B, k: 'std', pos: 'b' }; e.b0 = `M195 ${Y}V${B}H350`; e.b1 = `M505 ${Y}V${B}H350`;
     [0, 1].forEach(i => { const x = i ? 650 : 50, X = i ? 505 : 195, s = i ? 535 : 165;
       if (a.mppt) [-65, 0, 65].forEach((d, j) => { n[`m${i}${j}`] = { x, y: Y + d, k: 'small' }; e[`m${i}${j}`] = `M${x} ${Y + d * .7}H${X}`.replace(`M${x} ${Y + d * .7}`, `M${x} ${Y + d}H${i ? x - 40 : x + 40}C${i ? x - 60 : x + 60} ${Y + d} ${i ? x - 60 : x + 60} ${Y + d * .7} ${i ? 570 : 130} ${Y + d * .7}`); });
       else { n['pv' + i] = { x, y: Y - 25, k: 'std', pos: 't' }; e['pv' + i] = `M${x} ${Y - 25}H${X}`; }
@@ -201,17 +215,17 @@ const LAYOUTS = {
     n.inv0 = { x: 85, y: I, k: 'inv' }; n.inv1 = { x: 315, y: I, k: 'inv' }; e.g0 = `M200 ${G + 95}H85V${I}`; e.g1 = `M200 ${G + 95}H315V${I}`;
     [0, 1].forEach(i => { n['pv' + i] = { x: 200, y: I + (i ? 36 : -32), k: 'small' }; e['pv' + i] = `M200 ${I + (i ? 36 : -32)}H${i ? 315 : 85}`; const x = i ? 366 : 34; if (a.gen[i]) { n['gen' + i] = { x, y: I + 125, k: 'small' }; e['gen' + i] = `M${x} ${I + 125}V${I}`; } });
     n.home = { x: 200, y: H, k: 'home', pos: 'b' }; e.l0 = `M125 ${I}V${H}H200`; e.l1 = `M275 ${I}V${H}H200`;
-    if (a.R) row('R', a.R, H + 190, H, H + 137, 'b'); if (a.R > 2) for (let i = 0; i < a.R; i++) { n['R' + i].x = 200 + (i - (a.R - 1) / 2) * 72; e['R' + i] = `M200 ${H}V${H + 137}H${n['R' + i].x}V${H + 190}`; n['R' + i].k = 'mini'; }
-    const B = H + (a.R ? 310 : 180); n.bat = { x: 200, y: B, k: 'std', pos: 'b' }; e.b0 = `M80 ${I}V${B}H200`; e.b1 = `M320 ${I}V${B}H200`;
+    if (a.R) row('R', a.R, H + 190 + a.mh, H, H + 137 + a.mh, 'b'); if (a.R > 2) for (let i = 0; i < a.R; i++) { n['R' + i].x = 200 + (i - (a.R - 1) / 2) * 72; e['R' + i] = `M200 ${H}V${H + 137 + a.mh}H${n['R' + i].x}V${H + 190 + a.mh}`; n['R' + i].k = 'mini'; }
+    const B = H + a.mh + (a.R ? 310 : 180); n.bat = { x: 200, y: B, k: 'std', pos: 'b' }; e.b0 = `M80 ${I}V${B}H200`; e.b1 = `M320 ${I}V${B}H200`;
     if (a.resale) { n.rpv = { x: 140, y: B + 115, k: 'mini', pos: 'b' }; n.rac = { x: 260, y: B + 115, k: 'mini', pos: 'b' }; e.sale = `M140 ${B + 115}H260`; }
     return { n, e };
   },
-  compact() {
+  compact(a) {
     const n = {}, e = {}, Y = 262;
     n.grid = { x: 240, y: 48, k: 'grid', pos: 'r' }; n.meter = { x: 240, y: 134, k: 'meter' }; e.meter = 'M240 48V134';
     n.inv0 = { x: 80, y: Y, k: 'inv' }; n.inv1 = { x: 400, y: Y, k: 'inv' }; e.g0 = `M240 134H80V${Y}`; e.g1 = `M240 134H400V${Y}`;
     n.home = { x: 240, y: Y, k: 'home' }; e.l0 = `M80 ${Y}H240`; e.l1 = `M400 ${Y}H240`;
-    n.bat = { x: 240, y: 420, k: 'std', pos: 'b' }; e.b0 = `M80 ${Y}V420H240`; e.b1 = `M400 ${Y}V420H240`;
+    const B = 420 + a.mh; n.bat = { x: 240, y: B, k: 'std', pos: 'b' }; e.b0 = `M80 ${Y}V${B}H240`; e.b1 = `M400 ${Y}V${B}H240`;
     return { n, e };
   }
 };
@@ -282,7 +296,7 @@ const many = a => {
     n.grid = { x: cx, y: Gg, k: 'grid', pos: 'b' }; n.meter = { x: M, y: Gg, k: 'meter', w: a.tile ? 98 : 106, tag: et ? 'GRID' : '' }; e.meter = `M${cx} ${Gg}H${M}`; left(cx, Gg, S, cx + (a.tile ? 84 : 66));
     n.bat = { x: C, y: bot + 81, k: 'std', pos: 'b', w: 154 };
     if (et) { const H = x1 + 87; n.lmeter = { x: H, y: Gl, k: 'meter', tag: 'LOAD' }; n.home = { x: H, y: Gl + 125, k: 'home', one: true }; e.load = `M${H} ${Gl}V${Gl + 125}`;
-      for (let i = 0; i < a.R; i++) { const x = H + (i - (a.R - 1) / 2) * (a.tile ? 140 : 104), y = Gl + 270; n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = x === H ? `M${H} ${Gl + 125}V${y}` : `M${H} ${Gl + 125}V${Gl + 203}@21H${x}@21V${y}`; } }
+      for (let i = 0; i < a.R; i++) { const x = H + (i - (a.R - 1) / 2) * (a.tile ? 140 : 104), y = Gl + 270 + a.mh; n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = x === H ? `M${H} ${Gl + 125}V${y}` : `M${H} ${Gl + 125}V${Gl + 203 + a.mh}@21H${x}@21V${y}`; } }
     else { const H = x1 + 82; n.home = { x: H, y: G, k: 'home', pos: 'b' }; for (let i = 0; i < a.R; i++) { const y = G + (i - (a.R - 1) / 2) * 105, x = H + (a.tile ? 186 : 160); n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = y === G ? `M${H} ${G}H${x}` : `M${H} ${G}H${H + 80}V${y}H${x}`; } }
     sale(C, bot + 233); wire(); return { n, e, bus };
   }
@@ -291,8 +305,8 @@ const many = a => {
     const G = a.L ? 195 : 65, my = G + 95, C = 200, row = (p, c, y, from, b, pos) => { const s = Math.min(130, 400 / c); for (let i = 0; i < c; i++) { const x = C + (i - (c - 1) / 2) * s; n[p + i] = { x, y, k: 'std', pos, w: Math.min(132, s - 6) }; e[p + i] = x === C ? `M${C} ${from}V${y}` : `M${C} ${from}V${b}H${x}V${y}`; } };
     if (a.L) row('L', a.L, 60, G, 125, 't');
     n.grid = { x: C, y: G, k: 'grid', pos: 'r' }; n.meter = { x: C, y: my, k: 'meter' }; e.meter = `M${C} ${G}V${my}`; if (a.co2) { n.co2 = { x: 62, y: G, k: 'std', pos: 'b', w: 116 }; e.co2 = `M62 ${G}H${C}`; }
-    const f = field({ ids: all, cx: C, y0: my + 188, cols: N === 1 ? 1 : 2 }), H = f.last + 225, B = H + (a.R ? 310 : 190);
-    n.home = { x: C, y: H, k: 'home', pos: 'b' }; if (a.R) row('R', a.R, H + 190, H, H + 137, 'b'); n.bat = { x: C, y: B, k: 'std', pos: 'b' }; sale(C, B + 125);
+    const f = field({ ids: all, cx: C, y0: my + 188, cols: N === 1 ? 1 : 2 }), H = f.last + 225, B = H + a.mh + (a.R ? 310 : 190);
+    n.home = { x: C, y: H, k: 'home', pos: 'b' }; if (a.R) row('R', a.R, H + 190 + a.mh, H, H + 137 + a.mh, 'b'); n.bat = { x: C, y: B, k: 'std', pos: 'b' }; sale(C, B + 125);
     all.forEach(i => { G0.push({ i, q: [[C, my], [C, my + 36], [f.Tg, my + 36], ...f.g[i]] }); L0.push({ i, q: [[C, H], [f.Tl, H], ...f.l[i]] }); B0.push({ i, q: [[C, B], ...f.b[i](B)] }); });
     wire(); return { n, e, bus };
   }
@@ -301,11 +315,11 @@ const many = a => {
   const cp = lay === 'compact', C = 350, gy = cp ? 48 : 75, my = cp ? 134 : 185, sides = [all.filter(i => i % 2 === 0), all.filter(i => i % 2)], cols = sides[0].length > 4 ? 2 : 1, off = 52 + 34 + 27 + (cols - 1) / 2 * 185 + 65, y0 = my + (cp ? 105 : 165) + (cols > 1 ? 15 : 0);
   const fs = sides.map((ids, m) => ids.length ? field({ ids, cx: C + (m ? off : -off), y0, cols, mir: !!m, pv: cp ? '' : 'case' }) : null), last = fs[0].last, H = Math.max(my + (cp ? 135 : 150), (y0 + last) / 2);
   n.grid = { x: C, y: gy, k: 'grid', pos: cp ? 'r' : 't' }; n.meter = { x: C, y: my, k: 'meter' }; e.meter = `M${C} ${gy}V${my}`; n.home = { x: C, y: H, k: 'home', pos: cp ? undefined : 'b' };
-  let B = Math.max(last + 170, H + 175);
+  let B = Math.max(last + 170, H + 175 + a.mh);
   if (!cp) { const Q = a.tile ? 142 : 125, per = 2, rows = Math.ceil(a.R / per); if (a.co2) { n.co2 = { x: C - Q, y: gy, k: 'std', pos: 't' }; e.co2 = `M${C - Q} ${gy}H${C}`; }
     split(a.L, (i, up, d) => { const x = up ? C - Q * (d + (a.co2 ? 1 : 0)) : C + Q * d; n['L' + i] = { x, y: gy, k: 'std', pos: 't' }; e['L' + i] = `M${C} ${gy}V${my - 43}H${x}V${gy}`; });
-    for (let i = 0; i < a.R; i++) { const w = Math.floor(i / per), k = Math.min(per, a.R - w * per), x = C + (i % per - (k - 1) / 2) * (a.tile ? 138 : 86), y = H + 190 + w * 105; n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = x === C ? `M${C} ${H}V${y}` : `M${C} ${H}V${y - 52}H${x}V${y}`; }
-    if (a.R) B = Math.max(B, H + 190 + rows * 105 + 25); if (a.total) n.stotal = { x: C, y: a.tile ? 10 : -22, k: 'meter', w: 132 }; sale(C, B + 135); }
+    for (let i = 0; i < a.R; i++) { const w = Math.floor(i / per), k = Math.min(per, a.R - w * per), x = C + (i % per - (k - 1) / 2) * (a.tile ? 138 : 86), y = H + 190 + a.mh + w * 105; n['R' + i] = { x, y, k: 'std', pos: 'b' }; e['R' + i] = x === C ? `M${C} ${H}V${y}` : `M${C} ${H}V${y - 52}H${x}V${y}`; }
+    if (a.R) B = Math.max(B, H + 190 + a.mh + rows * 105 + 25); if (a.total) n.stotal = { x: C, y: a.tile ? 10 : -22, k: 'meter', w: 132 }; sale(C, B + 135); }
   n.bat = { x: C, y: B, k: 'std', pos: 'b' };
   fs.forEach(f => f && Object.keys(f.at).forEach(i => { i = +i; G0.push({ i, q: [[C, my], [f.Tg, my], ...f.g[i]] }); L0.push({ i, q: [[C, H], [f.Tl, H], ...f.l[i]] }); B0.push({ i, q: [[C, B], ...f.b[i](B)] }); }));
   wire(); return { n, e, bus };
@@ -368,6 +382,7 @@ class DeyeDualFlowCard extends HTMLElement {
     if (!LAYOUTS[c.layout]) throw new Error('layout : ' + Object.keys(LAYOUTS).join(', '));
     if (!DESIGNS[c.design]) throw new Error('design : ' + Object.keys(DESIGNS).join(', '));
     for (const [k, l] of [['inverter_layout', ['cote', 'pile', 'fusion', 'rack']], ['grid_position', ['haut', 'milieu', 'bas']], ['load_position', ['haut', 'milieu', 'bas']], ['inverter_style', ['liste', 'barres', 'jauge', 'ports']], ['flow_style', ['boules', 'tirets', 'fleches', 'cometes']]]) if (!l.includes(c[k])) throw new Error(k + ' : ' + l.join(', '));
+    if (c.home.mix !== 'aucun' && !MIX[c.home.mix]) throw new Error('home.mix : aucun, ' + Object.keys(MIX).join(', '));
     if (!(c.max_power > 0) || !(c.max_speed >= 0)) throw new Error('max_power doit être > 0 et max_speed >= 0');
     this.c = c; this.sig = null; this.ids = null; this.unsubscribe(); this.tpl = {};
     const ids = new Set(); JSON.stringify(c, (k, v) => { if (typeof v === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(v)) ids.add(v); return v; }); this.ids = [...ids];
@@ -451,7 +466,7 @@ class DeyeDualFlowCard extends HTMLElement {
   build(m, L, R) {
     const c = this.c, D = DESIGNS[c.design], tile = D.shape === 'tuile', disc = D.shape === 'disque', lay = LAYOUTS[c.layout];
     const dbl = c.home.display === 'double', mppt = c.solar_mode === 'detail' && ['etages', 'original', 'face'].includes(c.layout);
-    const N = c.inverters.length, args = { n: N, tc: TABLE(c.inverters[0].rows).length, lay: c.layout, L: L.length, R: R.length, co2: !!c.co2.entity, gen: c.inverters.map(x => !!x.generator.entity), mppt, resale: !!(c.resale.entity || c.resale.output), total: c.solar_total.show, sync: c.sync.show, arr: c.inverter_layout, gp: SIDE[c.grid_position], lp: SIDE[c.load_position], double: dbl, tile }, { n, e, bus = {} } = N === 2 ? lay(args) : many(args); this.bus = bus;
+    const N = c.inverters.length, args = { n: N, tc: TABLE(c.inverters[0].rows).length, lay: c.layout, L: L.length, R: R.length, co2: !!c.co2.entity, gen: c.inverters.map(x => !!x.generator.entity), mppt, resale: !!(c.resale.entity || c.resale.output), total: c.solar_total.show, sync: c.sync.show, arr: c.inverter_layout, gp: SIDE[c.grid_position], lp: SIDE[c.load_position], mh: MIX[c.home.mix] ? MIX[c.home.mix][1] + 6 + (c.home.secondary_info ? 18 : 0) + (dbl && c.layout !== 'etages' && c.home.autonomy && !c.home.secondary_info ? 18 : 0) : 0, double: dbl, tile }, { n, e, bus = {} } = N === 2 ? lay(args) : many(args); this.bus = bus;
     const gC = hex(c.grid.color.consumption), hC = hex(c.home.color), bC = hex(c.battery.color.consumption), iv = c.inverters;
     this.info = {}; /* clé -> { cfg, ent } pour les actions */
     const node = { grid: [c.grid, c.grid.entity || c.grid.meter, gC], co2: [c.co2, c.co2.entity, hex(c.co2.color)], bat: [c.battery, c.battery.entity || c.battery.state_of_charge || iv[0].soc, bC],
@@ -538,6 +553,10 @@ class DeyeDualFlowCard extends HTMLElement {
         else nodes += h.display === 'compteur' ? part('homeM', y, h.meter, tile ? h.name : h.meter_name) : part('homeD', y, iv[0].load || iv[0].output, tile ? h.name : h.inverter_name);
         if (pos && !(tile && !dbl)) nodes += `<text x="${x}" y="${y + hh + 17}" class="s m">${esc(h.name)}</text>`;
         if (h.secondary_info || (h.autonomy && !one)) nodes += T('home2', x, y + hh + (pos && !(tile && !dbl) ? 32 : 16), 'x m halo');
+        const mx = MIX[h.mix]; if (mx) {
+          const [w, hgt, draw] = mx, base = one && disc && !tile ? 34 : hh, y0 = y + base + (pos && !(tile && !dbl) ? 26 : 8) + (h.secondary_info || (h.autonomy && !one) ? 18 : 0), x0 = x - w / 2;
+          nodes += `<g class="mix"><rect x="${x0}" y="${y0}" width="${w}" height="${hgt}" rx="${D.rr || 10}" fill="var(--bg)" ${['pourcentages', 'pastilles', 'icones'].includes(h.mix) ? '' : 'stroke="var(--mut)" stroke-opacity=".25"'}/>${draw([['s', 'Solaire', esc(hex(iv[0].solar.color)), 'mdi:solar-power'], ['g', 'Réseau', esc(gC), 'mdi:transmission-tower'], ['b', 'Batterie', esc(bC), 'mdi:battery']], x0, y0, T, icon)}</g>`; grow(x0, y0, x0 + w, y0 + hgt + 2);
+        }
         grow(x - hw, y - hh, x + hw, y + hh + (pos ? 38 : 4));
       } else {
         const [cfg, ent, color] = node[k], nm = esc(cfg.name || (this.states[[].concat(ent)[0]]?.attributes.friendly_name ?? '')), ic = cfg.icon || 'mdi:battery-50', two = cfg.display_state === 'two_way';
@@ -698,6 +717,12 @@ class DeyeDualFlowCard extends HTMLElement {
       const k = q.colors && Object.keys(q.colors).find(x => x.toLowerCase() === String(st).toLowerCase()); el.style.setProperty('--c', hex(k ? q.colors[k] : q.color)); });
     /* Anneau : part du solaire, du réseau et de la batterie dans ce qui entre */
     const src = { s: Math.max(0, sum(total(d, 'pv'), total(d, 'gen')) || 0), g: Math.max(0, m.dG || 0), b: Math.max(0, m.bat || 0) }, tot = src.s + src.g + src.b; let o = 0;
+    if (this.t.mxs) { /* pourcentages entiers dont la somme fait 100 */
+      const ks = ['s', 'g', 'b'], ex = ks.map(k => tot > 0 ? src[k] / tot * 100 : 0), pc = ex.map(Math.floor); let miss = tot > 0 ? 100 - pc[0] - pc[1] - pc[2] : 0;
+      ks.map((_, i) => i).sort((a, b) => ex[b] % 1 - ex[a] % 1).forEach(i => { if (miss > 0) { pc[i]++; miss--; } }); let acc = 0;
+      ks.forEach((k, i) => { this.set('mx' + k, tot > 0 ? pc[i] + '\u00a0%' : '–'); this.shadowRoot.querySelectorAll(`[data-mx="${k}"]`).forEach(x => { const l = +x.dataset.l * ex[i] / 100, b = +x.dataset.o;
+        if (x.dataset.m === 'w') x.setAttribute('width', l); else if (x.dataset.m === 'x') { x.setAttribute('x', b + acc); x.setAttribute('width', l); acc += l; } else if (x.dataset.m === 'h') { x.setAttribute('y', b - l); x.setAttribute('height', l); } else { x.setAttribute('stroke-dasharray', `${ex[i]} 200`); x.style.display = ex[i] < .5 ? 'none' : ''; } }); });
+    }
     for (const q in this.sg) { const p = tot > 0 ? src[q] / tot * 100 : 0; this.sg[q].setAttribute('stroke-dasharray', `${p} ${100 - p}`); this.sg[q].setAttribute('stroke-dashoffset', -o); this.sg[q].style.display = p < .5 ? 'none' : ''; o += p; }
   }
 }
@@ -733,7 +758,7 @@ const PAGES = [
     F.box('power_outage', 'Coupure de courant', 'mdi:transmission-tower-off', F.any('entity'), F.text('state_alert'), F.text('label_alert'), F.icon('icon_alert'), F.color('color_alert')), NUMBERS, ACTIONS]],
   ['solar_total', 'Total solaire', 'mdi:solar-power', [F.bool('show'), F.row(F.text('name'), F.color('color')), F.ent('entity', true), F.row(F.bool('include_generator'), F.bool('include_resale'))]],
   ['co2', 'CO₂', 'mdi:leaf', [F.ent('entity'), F.sel('state_type', { power: 'Puissance bas carbone', percentage: 'Pourcentage bas carbone' }), F.bool('invert_state'), ...LOOK, F.color('color'), TINT, INFO, NUMBERS, ACTIONS]],
-  ['home', 'Maison', 'mdi:home', [F.ent('meter'), F.row(F.text('meter_name'), F.text('inverter_name')), F.sel('display', { double: 'Doublée : Deye et compteur', deye: 'Deye', compteur: 'Compteur' }), F.row(F.bool('ring'), F.bool('autonomy'), F.bool('subtract_devices')), ...LOOK, F.color('color'), TINT, INFO, NUMBERS, ACTIONS]],
+  ['home', 'Maison', 'mdi:home', [F.ent('meter'), F.row(F.text('meter_name'), F.text('inverter_name')), F.sel('display', { double: 'Doublée : Deye et compteur', deye: 'Deye', compteur: 'Compteur' }), F.row(F.bool('ring'), F.bool('autonomy'), F.bool('subtract_devices')), ...LOOK, F.color('color'), TINT, INFO, NUMBERS, ACTIONS], ['mix']],
   ...Array.from({ length: 16 }, (_, i) => ['inverters.' + i, inverter(i + 1).name, 'mdi:current-ac', invPage]),
   ['battery', 'Batterie', 'mdi:battery-high', [F.ent('entity'), F.ent('state_of_charge'), F.row(F.ent('voltage'), F.num('voltage_decimals', 0, 3, 1)), F.row(F.bool('fill'), F.text('capacity'), F.num('reserve', 0, 100, 1, '%')), ...LOOK, DUO, F.sel('color_circle', CIRCLE), TINT, F.sel('display_state', STATE), F.row(F.bool('invert_state'), F.num('display_zero_tolerance', 0, 1000, 1, 'W'), F.num('state_of_charge_decimals', 0, 2, 1), F.num('severity_yellow', 0, 100, 1, '%'), F.num('severity_red', 0, 100, 1, '%')), INFO, NUMBERS, ACTIONS]],
   ['sync', 'Liaison entre les Deye', 'mdi:link-variant', [F.bool('show'), { name: 'entity', selector: { entity: { multiple: true } } }, F.text('ok_state'), F.text('name'), F.color('color')]],
@@ -748,6 +773,10 @@ const PICKS = {
     doux: ['Doux', sw('#fff', '#d6efec', '#d6efec', '#26a69a66', 0, '#26a69a')], classique: ['Classique', sw('#fff', '#fff', '#26a69a', '#26a69a')], plein: ['Plein', sw('#fff', '#26a69a', '#26a69a', '#26a69a')], relief: ['Relief', sw('#e4e9f0', '#eef2f7', '#cbd3df', '#26a69a88', 0, '#26a69a')], synoptique: ['Synoptique GTC', sw('#d5dade', '#f7f9fa', '#5a6872', '#26a69a', 1, '#26a69a')], plan: ['Plan', sw('#16478a', '#16478a', '#fff', '#ffffff99', 0, '#ffd84d')], minimal: ['Minimal', sw('#fff', '#fff', '#fff', '#26a69a88', 0, '#26a69a')], contraste: ['Contraste', sw('#fff', '#fff', '#111', '#26a69a', 0, '#111')] }],
   layout: ['Disposition', { etages: ['Par étages', dg(`${dot(34, 8)}${dot(50, 8)}${box2(27, 17, 12, 11)}${box2(45, 17, 12, 11)}<path d="M10 23H27M57 23H74M34 11V17M50 11V17M42 38V33"/>${dot(8, 23)}${dot(76, 23)}${dot(42, 40)}`)], original: ['Original', dg(`${dot(10, 23)}${box2(34, 6, 13, 12)}${box2(34, 28, 13, 12)}<path d="M12 23H24V12H34M24 23V34H34M47 12H60V20M47 34H60V26"/>${dot(60, 23, 4)}`)], face: ['Face à face', dg(`${dot(42, 7)}${box2(18, 20, 13, 13)}${box2(53, 20, 13, 13)}<path d="M42 9V13H24V20M42 13H60V20M31 27H38M53 27H46"/>${dot(42, 27, 4)}`)], vertical: ['Verticale', dg(`${dot(42, 6)}${box2(30, 13, 10, 9)}${box2(44, 13, 10, 9)}<path d="M35 22V30H40M49 22V30H44"/>${dot(42, 30, 3.4)}${dot(42, 41)}`)], compact: ['Compacte', dg(`${dot(42, 9)}${box2(18, 19, 14, 12)}${box2(52, 19, 14, 12)}<path d="M32 25H52"/>${dot(42, 25, 4)}${dot(42, 39)}`)] }],
   inverter_layout: ['Placement des Deye', { cote: ['Côte à côte', dg(box2(18, 13, 20, 20) + box2(46, 13, 20, 20))], pile: ['L’un sur l’autre', dg(box2(31, 4, 22, 17) + box2(31, 25, 22, 17))], rack: ['Rack', dg(box2(14, 11, 56, 10) + box2(14, 25, 56, 10))], fusion: ['Tuile unique', dg(box2(16, 9, 52, 28) + '<path d="M16 17H68M34 17V37M51 17V37"/>')] }],
+  mix: ['Répartition sous la maison (solaire, réseau, batterie)', (() => { const C = [AMBER, RED, PINK], f = (d, p = '') => `fill="${d}" stroke="none" ${p}`, rc = (x, y, w, h, c, r = 2, p = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${f(c, p)}/>`, ci = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" ${f(c)}/>`, tx = (x, y, w = 11) => `<path d="M${x} ${y}H${x + w}"/>`;
+    return { aucun: ['Aucune', dg(`${dot(42, 23, 9)}`)], pourcentages: ['Pourcentages', dg(C.map((c, i) => ci(10 + i * 25, 23, 3, c) + tx(16 + i * 25, 23)).join(''))], pastilles: ['Pastilles', dg(C.map((c, i) => rc(6 + i * 25, 16, 22, 14, c, 7)).join(''))], icones: ['Icônes', dg(C.map((c, i) => ci(17 + i * 25, 17, 6, c) + tx(12 + i * 25, 33)).join(''))],
+      liste: ['Liste', dg(C.map((c, i) => ci(17, 12 + i * 11, 3, c) + tx(24, 12 + i * 11, 18) + tx(56, 12 + i * 11)).join(''))], barre: ['Barre unique', dg(rc(10, 12, 38, 8, C[0], 0) + rc(48, 12, 18, 8, C[1], 0) + rc(66, 12, 8, 8, C[2], 0) + C.map((c, i) => ci(13 + i * 23, 32, 2.6, c) + tx(18 + i * 23, 32, 9)).join(''))], jauges: ['Jauges', dg(C.map((c, i) => rc(12, 9 + i * 11, 44, 5, c, 2.5, 'opacity=".25"') + rc(12, 9 + i * 11, [34, 18, 8][i], 5, c, 2.5) + tx(63, 11.5 + i * 11, 9)).join(''))],
+      anneaux: ['Anneaux', dg(C.map((c, i) => `<circle cx="${17 + i * 25}" cy="19" r="8" stroke="${c}" stroke-width="3.5" opacity=".25"/><circle cx="${17 + i * 25}" cy="19" r="8" stroke="${c}" stroke-width="3.5" stroke-linecap="butt" pathLength="100" stroke-dasharray="${[65, 35, 15][i]} 100"/>` + tx(12 + i * 25, 37)).join(''))], colonnes: ['Colonnes', dg(C.map((c, i) => rc(12 + i * 25, 8, 10, 30, c, 3, 'opacity=".25"') + rc(12 + i * 25, 38 - [22, 13, 6][i], 10, [22, 13, 6][i], c, 3)).join(''))] }; })()],
   grid_position: ['Arrivée GRID (par étages)', Object.fromEntries([['haut', 'En haut', 9], ['milieu', 'Au milieu', 23], ['bas', 'En bas', 37]].map(([k, l, y]) => [k, [l, dg(`${box2(38, 5, 34, 36)}<path d="M14 ${y}H38"/>${dot(12, y, 5)}<path d="M29 ${y - 4}L34 ${y}L29 ${y + 4}"/>`)]]))],
   load_position: ['Départ LOAD (par étages)', Object.fromEntries([['haut', 'En haut', 9], ['milieu', 'Au milieu', 23], ['bas', 'En bas', 37]].map(([k, l, y]) => [k, [l, dg(`${box2(12, 5, 34, 36)}<path d="M46 ${y}H70"/>${dot(72, y, 5)}<path d="M54 ${y - 4}L59 ${y}L54 ${y + 4}"/>`)]]))],
   inverter_style: ['Contenu des tuiles Deye', { barres: ['Barres', dg('<path d="M20 12H64M20 23H64M20 34H64" opacity=".22"/><path d="M20 12H34M20 23H28M20 34H52"/>')], liste: ['Liste', dg('<path d="M28 12H40M52 12H62M28 23H40M50 23H62M28 34H40M48 34H62"/>' + dot(20, 12) + dot(20, 23) + dot(20, 34))], jauge: ['Jauge', dg('<path d="M24 33A18 18 0 0 1 60 33" stroke-width="5" opacity=".22"/><path d="M24 33A18 18 0 0 1 42 15" stroke-width="5"/>')], ports: ['Ports', dg('<rect x="26" y="8" width="32" height="30" rx="4"/><path d="M38 13H46M30 23H35M49 23H54M38 33H46"/>')] }],
@@ -826,14 +855,14 @@ class DeyeDualFlowCardEditor extends HTMLElement {
   }
   marks() {
     const c = merge(DEFAULTS, this.c), hide = { inverter_layout: c.layout !== 'etages', grid_position: c.layout !== 'etages', load_position: c.layout !== 'etages', inverter_style: c.layout === 'etages' && ['fusion', 'rack'].includes(c.inverter_layout) };
-    this.querySelectorAll('[data-g]').forEach(g => { g.hidden = !!hide[g.dataset.g]; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === c[b.dataset.k])); });
+    this.querySelectorAll('[data-g]').forEach(g => { g.hidden = !!hide[g.dataset.g]; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (b.dataset.k === 'mix' ? c.home.mix : c[b.dataset.k]))); });
   }
   drawPage(q) {
     this.innerHTML = `<style>${EDITOR_CSS}</style><div class="ed"><div class="h"><button class="t" aria-label="Retour" title="Retour"><ha-icon icon="mdi:arrow-left"></ha-icon></button><ha-icon icon="${esc(q.icon)}"></ha-icon><b>${esc(q.title)}</b></div></div>`;
     this.querySelector('.h button').addEventListener('click', () => this.go(null));
     if (q.picks) {
       const w = document.createElement('div'); w.innerHTML = q.picks.map(k => `<fieldset data-g="${k}"><legend>${PICKS[k][0]}</legend><div class="pk">${Object.entries(PICKS[k][1]).map(([v, [l, svg]]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="false"><svg viewBox="0 0 84 46" aria-hidden="true">${svg}</svg>${esc(l)}</button>`).join('')}</div></fieldset>`).join('');
-      w.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const c = { ...this.c }, { k, v } = b.dataset; if (v === DEFAULTS[k]) delete c[k]; else c[k] = v; this.emit(c); this.draw(); }); this.querySelector('.ed').append(w);
+      w.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const c = { ...this.c }, { k, v } = b.dataset; if (k === 'mix') { const h = { ...c.home }; if (v === DEFAULTS.home.mix) delete h.mix; else h.mix = v; if (Object.keys(h).length) c.home = h; else delete c.home; } else if (v === DEFAULTS[k]) delete c[k]; else c[k] = v; this.emit(c); this.draw(); }); this.querySelector('.ed').append(w);
     }
     const f = this.f = document.createElement('ha-form'); f.schema = q.schema; f.computeLabel = s => s.title || LABELS[s.name] || s.name; f.computeHelper = s => HELP[s.name] || '';
     f.addEventListener('value-changed', ev => { ev.stopPropagation(); this.save(q, ev.detail.value); if (this.f === f) f.data = ev.detail.value; });
