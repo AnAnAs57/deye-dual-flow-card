@@ -1,6 +1,6 @@
 /* Deye Dual Flow Card — flux d'énergie de 1 à 16 onduleurs Deye en parallèle. Licence MIT. */
 (() => {
-const VERSION = '1.5.0', TYPE = 'deye-dual-flow-card';
+const VERSION = '1.6.0', TYPE = 'deye-dual-flow-card';
 const MDI = {
   "mdi:weather-sunny": "M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M3.36,17L5.12,13.23C5.26,14 5.53,14.78 5.95,15.5C6.37,16.24 6.91,16.86 7.5,17.37L3.36,17M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7M20.64,17L16.5,17.36C17.09,16.85 17.62,16.22 18.04,15.5C18.46,14.77 18.73,14 18.87,13.21L20.64,17M12,22L9.59,18.56C10.33,18.83 11.14,19 12,19C12.82,19 13.63,18.83 14.37,18.56L12,22Z",
   "mdi:weather-partly-cloudy": "M12.74,5.47C15.1,6.5 16.35,9.03 15.92,11.46C17.19,12.56 18,14.19 18,16V16.17C18.31,16.06 18.65,16 19,16A3,3 0 0,1 22,19A3,3 0 0,1 19,22H6A4,4 0 0,1 2,18A4,4 0 0,1 6,14H6.27C5,12.45 4.6,10.24 5.5,8.26C6.72,5.5 9.97,4.24 12.74,5.47M11.93,7.3C10.16,6.5 8.09,7.31 7.31,9.07C6.85,10.09 6.93,11.22 7.41,12.13C8.5,10.83 10.16,10 12,10C12.7,10 13.38,10.12 14,10.34C13.94,9.06 13.18,7.86 11.93,7.3M13.55,3.64C13,3.4 12.45,3.23 11.88,3.12L14.37,1.82L15.27,4.71C14.76,4.29 14.19,3.93 13.55,3.64M6.09,4.44C5.6,4.79 5.17,5.19 4.8,5.63L4.91,2.82L7.87,3.5C7.25,3.71 6.65,4.03 6.09,4.44M18,9.71C17.91,9.12 17.78,8.55 17.59,8L19.97,9.5L17.92,11.73C18.03,11.08 18.05,10.4 18,9.71M3.04,11.3C3.11,11.9 3.24,12.47 3.43,13L1.06,11.5L3.1,9.28C3,9.93 2.97,10.61 3.04,11.3M19,18H16V16A4,4 0 0,0 12,12A4,4 0 0,0 8,16H6A2,2 0 0,0 4,18A2,2 0 0,0 6,20H19A1,1 0 0,0 20,19A1,1 0 0,0 19,18Z",
@@ -39,6 +39,267 @@ const MDI = {
   "mdi:battery-90": "M16,8H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z"
 };
 
+/* ───────── Langues ─────────
+   Une ligne par texte, dans l'ordre de LANGS ; le français sert de clé. Pour ajouter une langue : une entrée dans LANGS et une colonne ici. */
+const LANGS = { fr: 'Français', en: 'English', de: 'Deutsch', es: 'Español', it: 'Italiano', nl: 'Nederlands', pt: 'Português', pl: 'Polski' };
+const WORDS = Object.fromEntries(`
+Réseau|Grid|Netz|Red|Rete|Net|Rede|Sieć
+Maison|Home|Haus|Casa|Casa|Huis|Casa|Dom
+Batterie|Battery|Batterie|Batería|Batteria|Batterij|Bateria|Bateria
+Solaire|Solar|Solar|Solar|Solare|Zon|Solar|Solar
+Compteur|Meter|Zähler|Contador|Contatore|Meter|Contador|Licznik
+Coupure|Outage|Ausfall|Corte|Blackout|Uitval|Falha|Awaria
+Onduleurs|Inverters|Wechselrichter|Inversores|Inverter|Omvormers|Inversores|Falowniki
+Liaison entre les Deye|Link between the Deye|Verbindung zwischen den Deye|Enlace entre los Deye|Collegamento tra i Deye|Koppeling tussen de Deye|Ligação entre os Deye|Połączenie między Deye
+PV revente|Export PV|Verkauf PV|PV venta|PV vendita|PV verkoop|PV venda|PV sprzedaż
+Revente|Export|Verkauf|Venta|Vendita|Verkoop|Venda|Sprzedaż
+Clim|A/C|Klima|Clima|Clima|Airco|AC|Klima
+Borne VE|EV charger|Wallbox|Cargador VE|Wallbox|Laadpaal|Carregador VE|Ładowarka EV
+Chauffe-eau|Water heater|Warmwasser|Termo|Boiler|Boiler|Termoacumulador|Bojler
+Valeurs d’exemple|Example values|Beispielwerte|Valores de ejemplo|Valori di esempio|Voorbeeldwaarden|Valores de exemplo|Przykładowe wartości
+Ouvrir|Open|Öffnen|Abrir|Apri|Openen|Abrir|Otwórz
+Total|Total|Gesamt|Total|Totale|Totaal|Total|Razem
+auto.|indep.|autark|autón.|auton.|auton.|auton.|auton.
+Flux d'énergie des onduleurs|Inverter energy flow|Energiefluss der Wechselrichter|Flujo de energía de los inversores|Flusso di energia degli inverter|Energiestroom van de omvormers|Fluxo de energia dos inversores|Przepływ energii falowników
+Flux d’énergie de 1 à 16 onduleurs Deye : réseau, solaire, batterie, maison et appareils|Energy flow for 1 to 16 Deye inverters: grid, solar, battery, home and devices|Energiefluss für 1 bis 16 Deye-Wechselrichter: Netz, Solar, Batterie, Haus und Geräte|Flujo de energía de 1 a 16 inversores Deye: red, solar, batería, casa y aparatos|Flusso di energia per 1-16 inverter Deye: rete, solare, batteria, casa e dispositivi|Energiestroom voor 1 tot 16 Deye-omvormers: net, zon, batterij, huis en apparaten|Fluxo de energia de 1 a 16 inversores Deye: rede, solar, bateria, casa e aparelhos|Przepływ energii dla 1–16 falowników Deye: sieć, solar, bateria, dom i urządzenia
+Langue|Language|Sprache|Idioma|Lingua|Taal|Idioma|Język
+Langue de la carte|Card language|Sprache der Karte|Idioma de la tarjeta|Lingua della scheda|Taal van de kaart|Idioma do cartão|Język karty
+Automatique (langue de Home Assistant)|Automatic (Home Assistant language)|Automatisch (Sprache von Home Assistant)|Automático (idioma de Home Assistant)|Automatico (lingua di Home Assistant)|Automatisch (taal van Home Assistant)|Automático (idioma do Home Assistant)|Automatycznie (język Home Assistant)
+Automatique|Automatic|Automatisch|Automático|Automatico|Automatisch|Automático|Automatycznie
+Les noms que tu as saisis toi-même ne sont pas traduits.|Names you typed yourself are not translated.|Selbst eingegebene Namen werden nicht übersetzt.|Los nombres que hayas escrito no se traducen.|I nomi inseriti da te non vengono tradotti.|Zelf ingevoerde namen worden niet vertaald.|Os nomes introduzidos por ti não são traduzidos.|Nazwy wpisane ręcznie nie są tłumaczone.
+Carte|Card|Karte|Tarjeta|Scheda|Kaart|Cartão|Karta
+Éléments|Elements|Elemente|Elementos|Elementi|Elementen|Elementos|Elementy
+Appareils|Devices|Geräte|Aparatos|Dispositivi|Apparaten|Aparelhos|Urządzenia
+Appareil|Device|Gerät|Aparato|Dispositivo|Apparaat|Aparelho|Urządzenie
+Ajouter un appareil|Add a device|Gerät hinzufügen|Añadir un aparato|Aggiungi un dispositivo|Apparaat toevoegen|Adicionar um aparelho|Dodaj urządzenie
+Bandeau d’infos|Info bar|Infoleiste|Barra de información|Barra informazioni|Infobalk|Barra de informações|Pasek informacji
+Info|Info|Info|Info|Info|Info|Info|Info
+Ajouter une info|Add an info item|Info hinzufügen|Añadir una info|Aggiungi un’info|Info toevoegen|Adicionar uma info|Dodaj informację
+Boutons|Buttons|Schaltflächen|Botones|Pulsanti|Knoppen|Botões|Przyciski
+Bouton|Button|Schaltfläche|Botón|Pulsante|Knop|Botão|Przycisk
+Ajouter un bouton|Add a button|Schaltfläche hinzufügen|Añadir un botón|Aggiungi un pulsante|Knop toevoegen|Adicionar um botão|Dodaj przycisk
+Monter|Move up|Nach oben|Subir|Sposta su|Omhoog|Mover para cima|W górę
+Descendre|Move down|Nach unten|Bajar|Sposta giù|Omlaag|Mover para baixo|W dół
+Dupliquer|Duplicate|Duplizieren|Duplicar|Duplica|Dupliceren|Duplicar|Duplikuj
+Supprimer|Delete|Löschen|Eliminar|Elimina|Verwijderen|Eliminar|Usuń
+Retour|Back|Zurück|Volver|Indietro|Terug|Voltar|Wstecz
+Côté maison|Home side|Hausseite|Lado casa|Lato casa|Huiszijde|Lado da casa|Strona domu
+Côté réseau|Grid side|Netzseite|Lado red|Lato rete|Netzijde|Lado da rede|Strona sieci
+Côté réseau (avant les Deye)|Grid side (before the Deye)|Netzseite (vor den Deye)|Lado red (antes de los Deye)|Lato rete (prima dei Deye)|Netzijde (vóór de Deye)|Lado da rede (antes dos Deye)|Strona sieci (przed Deye)
+Côté maison (LOAD)|Home side (LOAD)|Hausseite (LOAD)|Lado casa (LOAD)|Lato casa (LOAD)|Huiszijde (LOAD)|Lado da casa (LOAD)|Strona domu (LOAD)
+Nombre de Deye|Number of Deye|Anzahl Deye|Número de Deye|Numero di Deye|Aantal Deye|Número de Deye|Liczba Deye
+Apparence|Appearance|Darstellung|Apariencia|Aspetto|Weergave|Aparência|Wygląd
+Valeurs et affichage|Values and display|Werte und Anzeige|Valores y visualización|Valori e visualizzazione|Waarden en weergave|Valores e apresentação|Wartości i wyświetlanie
+Boules et vitesse|Dots and speed|Punkte und Geschwindigkeit|Puntos y velocidad|Punti e velocità|Stippen en snelheid|Pontos e velocidade|Kropki i prędkość
+Total solaire|Solar total|Solar gesamt|Total solar|Totale solare|Zon totaal|Total solar|Suma solarna
+CO₂|CO₂|CO₂|CO₂|CO₂|CO₂|CO₂|CO₂
+Onduleur de revente|Export inverter|Verkaufs-Wechselrichter|Inversor de venta|Inverter di vendita|Verkoopomvormer|Inversor de venda|Falownik sprzedażowy
+Format de la valeur|Value format|Werteformat|Formato del valor|Formato del valore|Waardeformaat|Formato do valor|Format wartości
+Info secondaire|Secondary info|Zusatzinfo|Información secundaria|Informazione secondaria|Secundaire info|Informação secundária|Informacja dodatkowa
+Actions au clic|Tap actions|Tipp-Aktionen|Acciones al pulsar|Azioni al tocco|Tikacties|Ações ao tocar|Akcje po dotknięciu
+Couleurs|Colors|Farben|Colores|Colori|Kleuren|Cores|Kolory
+Sens actif seulement|Active direction only|Nur aktive Richtung|Solo el sentido activo|Solo direzione attiva|Alleen actieve richting|Só o sentido ativo|Tylko aktywny kierunek
+Sens actif, rien à zéro|Active direction, blank at zero|Aktive Richtung, bei null leer|Sentido activo, vacío en cero|Direzione attiva, vuoto a zero|Actieve richting, leeg bij nul|Sentido ativo, vazio a zero|Aktywny kierunek, puste przy zerze
+Les deux sens|Both directions|Beide Richtungen|Ambos sentidos|Entrambe le direzioni|Beide richtingen|Ambos os sentidos|Oba kierunki
+Consommation|Consumption|Verbrauch|Consumo|Consumo|Verbruik|Consumo|Pobór
+Production|Production|Erzeugung|Producción|Produzione|Productie|Produção|Produkcja
+Selon le sens|By direction|Je nach Richtung|Según el sentido|In base alla direzione|Volgens richting|Conforme o sentido|Według kierunku
+Mesures|Measurements|Messwerte|Medidas|Misure|Metingen|Medições|Pomiary
+Panneaux solaires|Solar panels|Solarmodule|Paneles solares|Pannelli solari|Zonnepanelen|Painéis solares|Panele słoneczne
+Cercle PV|PV circle|PV-Kreis|Círculo PV|Cerchio PV|PV-cirkel|Círculo PV|Okrąg PV
+Port GEN|GEN port|GEN-Anschluss|Puerto GEN|Porta GEN|GEN-poort|Porta GEN|Port GEN
+Lignes et boules|Lines and dots|Linien und Punkte|Líneas y puntos|Linee e punti|Lijnen en stippen|Linhas e pontos|Linie i kropki
+Fixe|Fixed|Fest|Fijo|Fisso|Vast|Fixa|Stała
+Selon la puissance|By power|Nach Leistung|Según la potencia|In base alla potenza|Volgens vermogen|Conforme a potência|Według mocy
+De l’appareil|Device color|Farbe des Geräts|Del aparato|Del dispositivo|Van het apparaat|Do aparelho|Urządzenia
+De la source|Source color|Farbe der Quelle|De la fuente|Della sorgente|Van de bron|Da fonte|Źródła
+Lignes sans courant|Lines without flow|Linien ohne Fluss|Líneas sin corriente|Linee senza flusso|Lijnen zonder stroom|Linhas sem corrente|Linie bez przepływu
+Normales|Normal|Normal|Normales|Normali|Normaal|Normais|Normalne
+Grises|Grey|Grau|Grises|Grigie|Grijs|Cinzentas|Szare
+Transparentes|Transparent|Transparent|Transparentes|Trasparenti|Transparant|Transparentes|Przezroczyste
+Grises et transparentes|Grey and transparent|Grau und transparent|Grises y transparentes|Grigie e trasparenti|Grijs en transparant|Cinzentas e transparentes|Szare i przezroczyste
+Masquées|Hidden|Ausgeblendet|Ocultas|Nascoste|Verborgen|Ocultas|Ukryte
+Bulle des onduleurs|Inverter group|Wechselrichter-Gruppe|Grupo de inversores|Gruppo inverter|Omvormergroep|Grupo de inversores|Grupa falowników
+CSS avancé|Advanced CSS|Erweitertes CSS|CSS avanzado|CSS avanzato|Geavanceerde CSS|CSS avançado|Zaawansowany CSS
+Total par onduleur|Total per inverter|Gesamt je Wechselrichter|Total por inversor|Totale per inverter|Totaal per omvormer|Total por inversor|Suma na falownik
+Détail PV1, PV2, PV3|PV1, PV2, PV3 details|Details PV1, PV2, PV3|Detalle PV1, PV2, PV3|Dettaglio PV1, PV2, PV3|Detail PV1, PV2, PV3|Detalhe PV1, PV2, PV3|Szczegóły PV1, PV2, PV3
+Calculée : GRID + sortie AC|Calculated: GRID + AC output|Berechnet: GRID + AC-Ausgang|Calculado: GRID + salida CA|Calcolato: GRID + uscita AC|Berekend: GRID + AC-uitgang|Calculado: GRID + saída CA|Obliczone: GRID + wyjście AC
+Entité LOAD|LOAD entity|LOAD-Entität|Entidad LOAD|Entità LOAD|LOAD-entiteit|Entidade LOAD|Encja LOAD
+Calée sur le compteur|Matched to the meter|An den Zähler angeglichen|Ajustado al contador|Allineato al contatore|Afgestemd op de meter|Ajustado ao contador|Dopasowane do licznika
+En bas|Bottom|Unten|Abajo|In basso|Onder|Em baixo|Na dole
+En haut|Top|Oben|Arriba|In alto|Boven|Em cima|Na górze
+Au milieu|Middle|Mitte|En el centro|Al centro|Midden|Ao meio|Pośrodku
+Format des nombres|Number format|Zahlenformat|Formato de números|Formato dei numeri|Getalnotatie|Formato dos números|Format liczb
+boules/s|dots/s|Punkte/s|puntos/s|punti/s|stippen/s|pontos/s|kropek/s
+Douce|Smooth|Sanft|Suave|Graduale|Geleidelijk|Suave|Łagodna
+Proportionnelle|Proportional|Proportional|Proporcional|Proporzionale|Evenredig|Proporcional|Proporcjonalna
+Compteur et Deye|Meter and Deye|Zähler und Deye|Contador y Deye|Contatore e Deye|Meter en Deye|Contador e Deye|Licznik i Deye
+Doublée : Deye et compteur|Double: Deye and meter|Doppelt: Deye und Zähler|Doble: Deye y contador|Doppio: Deye e contatore|Dubbel: Deye en meter|Duplo: Deye e contador|Podwójnie: Deye i licznik
+Coupure de courant|Power outage|Stromausfall|Corte de corriente|Interruzione di corrente|Stroomuitval|Falha de energia|Awaria zasilania
+Puissance bas carbone|Low-carbon power|CO₂-arme Leistung|Potencia baja en carbono|Potenza a basse emissioni|CO₂-arm vermogen|Potência de baixo carbono|Moc niskoemisyjna
+Pourcentage bas carbone|Low-carbon percentage|CO₂-armer Anteil|Porcentaje bajo en carbono|Percentuale a basse emissioni|CO₂-arm percentage|Percentagem de baixo carbono|Udział niskoemisyjny
+Style|Style|Stil|Estilo|Stile|Stijl|Estilo|Styl
+Halo|Halo|Halo|Halo|Alone|Halo|Halo|Halo
+Tuiles|Tiles|Kacheln|Mosaicos|Riquadri|Tegels|Mosaicos|Kafelki
+Verre|Glass|Glas|Cristal|Vetro|Glas|Vidro|Szkło
+Nuit|Night|Nacht|Noche|Notte|Nacht|Noite|Noc
+Carbone|Carbon|Carbon|Carbono|Carbonio|Carbon|Carbono|Karbon
+Doux|Soft|Weich|Suave|Morbido|Zacht|Suave|Miękki
+Classique|Classic|Klassisch|Clásico|Classico|Klassiek|Clássico|Klasyczny
+Plein|Solid|Gefüllt|Relleno|Pieno|Gevuld|Cheio|Pełny
+Relief|Embossed|Relief|Relieve|Rilievo|Reliëf|Relevo|Relief
+Synoptique GTC|BMS mimic|GLT-Schaubild|Sinóptico BMS|Sinottico BMS|GBS-schema|Sinóptico GTC|Synoptyka BMS
+Plan|Blueprint|Blaupause|Plano|Progetto|Blauwdruk|Planta|Plan
+Minimal|Minimal|Minimal|Mínimo|Minimale|Minimaal|Mínimo|Minimalny
+Contraste|Contrast|Kontrast|Contraste|Contrasto|Contrast|Contraste|Kontrast
+Disposition|Layout|Anordnung|Disposición|Disposizione|Indeling|Disposição|Układ
+Par étages|Tiered|In Ebenen|Por niveles|A livelli|In lagen|Por níveis|Piętrowy
+Original|Original|Original|Original|Originale|Origineel|Original|Oryginalny
+Face à face|Face to face|Gegenüber|Frente a frente|Faccia a faccia|Tegenover elkaar|Frente a frente|Naprzeciw siebie
+Verticale|Vertical|Vertikal|Vertical|Verticale|Verticaal|Vertical|Pionowy
+Compacte|Compact|Kompakt|Compacta|Compatta|Compact|Compacta|Kompaktowy
+Placement des Deye|Deye placement|Platzierung der Deye|Colocación de los Deye|Posizione dei Deye|Plaatsing van de Deye|Posição dos Deye|Rozmieszczenie Deye
+Côte à côte|Side by side|Nebeneinander|Lado a lado|Affiancati|Naast elkaar|Lado a lado|Obok siebie
+L’un sur l’autre|Stacked|Übereinander|Uno sobre otro|Sovrapposti|Boven elkaar|Um sobre o outro|Jeden nad drugim
+Rack|Rack|Rack|Rack|Rack|Rack|Rack|Rack
+Tuile unique|Single tile|Eine Kachel|Mosaico único|Riquadro unico|Eén tegel|Mosaico único|Jeden kafelek
+Répartition sous la maison (solaire, réseau, batterie)|Breakdown below the home (solar, grid, battery)|Aufteilung unter dem Haus (Solar, Netz, Batterie)|Reparto bajo la casa (solar, red, batería)|Ripartizione sotto la casa (solare, rete, batteria)|Verdeling onder het huis (zon, net, batterij)|Repartição sob a casa (solar, rede, bateria)|Podział pod domem (solar, sieć, bateria)
+Aucune|None|Keine|Ninguno|Nessuna|Geen|Nenhuma|Brak
+Pourcentages|Percentages|Prozentwerte|Porcentajes|Percentuali|Percentages|Percentagens|Procenty
+Pastilles|Pills|Pillen|Píldoras|Pillole|Pillen|Pastilhas|Pigułki
+Icônes|Icons|Symbole|Iconos|Icone|Pictogrammen|Ícones|Ikony
+Liste|List|Liste|Lista|Elenco|Lijst|Lista|Lista
+Barre unique|Single bar|Ein Balken|Barra única|Barra unica|Eén balk|Barra única|Jeden pasek
+Jauges|Gauges|Anzeigebalken|Indicadores|Indicatori|Meters|Indicadores|Wskaźniki
+Anneaux|Rings|Ringe|Anillos|Anelli|Ringen|Anéis|Pierścienie
+Colonnes|Columns|Säulen|Columnas|Colonne|Kolommen|Colunas|Kolumny
+Arrivée GRID (par étages)|GRID entry (tiered)|GRID-Eingang (in Ebenen)|Entrada GRID (por niveles)|Ingresso GRID (a livelli)|GRID-ingang (in lagen)|Entrada GRID (por níveis)|Wejście GRID (piętrowy)
+Départ LOAD (par étages)|LOAD exit (tiered)|LOAD-Ausgang (in Ebenen)|Salida LOAD (por niveles)|Uscita LOAD (a livelli)|LOAD-uitgang (in lagen)|Saída LOAD (por níveis)|Wyjście LOAD (piętrowy)
+Contenu des tuiles Deye|Deye tile content|Inhalt der Deye-Kacheln|Contenido de los mosaicos Deye|Contenuto dei riquadri Deye|Inhoud van de Deye-tegels|Conteúdo dos mosaicos Deye|Zawartość kafelków Deye
+Barres|Bars|Balken|Barras|Barre|Balken|Barras|Paski
+Jauge|Gauge|Rundanzeige|Medidor|Indicatore|Meter|Medidor|Wskaźnik
+Ports|Ports|Anschlüsse|Puertos|Porte|Poorten|Portas|Porty
+Animation des lignes|Line animation|Linienanimation|Animación de las líneas|Animazione delle linee|Lijnanimatie|Animação das linhas|Animacja linii
+Boules|Dots|Punkte|Puntos|Punti|Stippen|Pontos|Kropki
+Flèches|Arrows|Pfeile|Flechas|Frecce|Pijlen|Setas|Strzałki
+Comètes|Comets|Kometen|Cometas|Comete|Kometen|Cometas|Komety
+Tirets|Dashes|Striche|Guiones|Tratteggi|Streepjes|Traços|Kreski
+Affichage à zéro|Display at zero|Anzeige bei null|Visualización en cero|Visualizzazione a zero|Weergave bij nul|Apresentação a zero|Wyświetlanie przy zerze
+Animation|Animation|Animation|Animación|Animazione|Animatie|Animação|Animacja
+Conditions de visibilité|Visibility conditions|Sichtbarkeitsbedingungen|Condiciones de visibilidad|Condizioni di visibilità|Zichtbaarheidsvoorwaarden|Condições de visibilidade|Warunki widoczności
+Afficher le solaire (PV) dans les Deye|Show solar (PV) in the Deye|Solar (PV) in den Deye anzeigen|Mostrar el solar (PV) en los Deye|Mostra il solare (PV) nei Deye|Zon (PV) in de Deye tonen|Mostrar o solar (PV) nos Deye|Pokaż solar (PV) w Deye
+Nombre d’onduleurs Deye (1 à 16)|Number of Deye inverters (1 to 16)|Anzahl der Deye-Wechselrichter (1 bis 16)|Número de inversores Deye (1 a 16)|Numero di inverter Deye (da 1 a 16)|Aantal Deye-omvormers (1 tot 16)|Número de inversores Deye (1 a 16)|Liczba falowników Deye (1 do 16)
+Température|Temperature|Temperatur|Temperatura|Temperatura|Temperatuur|Temperatura|Temperatura
+Puissance nominale|Rated power|Nennleistung|Potencia nominal|Potenza nominale|Nominaal vermogen|Potência nominal|Moc znamionowa
+Afficher l’autonomie (%)|Show self-sufficiency (%)|Autarkie anzeigen (%)|Mostrar la autonomía (%)|Mostra l’autonomia (%)|Zelfvoorziening tonen (%)|Mostrar a autonomia (%)|Pokaż samowystarczalność (%)
+Remplir selon la charge|Fill by charge level|Nach Ladestand füllen|Rellenar según la carga|Riempi in base alla carica|Vullen volgens lading|Preencher conforme a carga|Wypełniaj według naładowania
+Capacité (kWh ou entité)|Capacity (kWh or entity)|Kapazität (kWh oder Entität)|Capacidad (kWh o entidad)|Capacità (kWh o entità)|Capaciteit (kWh of entiteit)|Capacidade (kWh ou entidade)|Pojemność (kWh lub encja)
+Réserve non utilisée|Unused reserve|Ungenutzte Reserve|Reserva no utilizada|Riserva non utilizzata|Ongebruikte reserve|Reserva não utilizada|Niewykorzystana rezerwa
+Alerte au-dessus de|Alert above|Warnung über|Alerta por encima de|Avviso sopra|Waarschuwing boven|Alerta acima de|Alarm powyżej
+Position du bandeau|Info bar position|Position der Infoleiste|Posición de la barra|Posizione della barra|Positie van de infobalk|Posição da barra|Położenie paska
+Couleur selon l’état (YAML)|Color by state (YAML)|Farbe nach Zustand (YAML)|Color según el estado (YAML)|Colore in base allo stato (YAML)|Kleur volgens status (YAML)|Cor conforme o estado (YAML)|Kolor według stanu (YAML)
+Tension|Voltage|Spannung|Tensión|Tensione|Spanning|Tensão|Napięcie
+Décimales de la tension|Voltage decimals|Nachkommastellen der Spannung|Decimales de la tensión|Decimali della tensione|Decimalen van de spanning|Casas decimais da tensão|Miejsca dziesiętne napięcia
+État normal|Normal state|Normalzustand|Estado normal|Stato normale|Normale status|Estado normal|Stan normalny
+Afficher|Show|Anzeigen|Mostrar|Mostra|Tonen|Mostrar|Pokaż
+Titre|Title|Titel|Título|Titolo|Titel|Título|Tytuł
+Panneaux|Panels|Module|Paneles|Pannelli|Panelen|Painéis|Panele
+Valeur LOAD des Deye|Deye LOAD value|LOAD-Wert der Deye|Valor LOAD de los Deye|Valore LOAD dei Deye|LOAD-waarde van de Deye|Valor LOAD dos Deye|Wartość LOAD Deye
+Éléments cliquables|Clickable elements|Klickbare Elemente|Elementos pulsables|Elementi cliccabili|Klikbare elementen|Elementos clicáveis|Klikalne elementy
+Trier les appareils par puissance|Sort devices by power|Geräte nach Leistung sortieren|Ordenar los aparatos por potencia|Ordina i dispositivi per potenza|Apparaten sorteren op vermogen|Ordenar os aparelhos por potência|Sortuj urządzenia według mocy
+Passer en kW à partir de|Switch to kW from|In kW ab|Pasar a kW a partir de|Passa a kW da|Naar kW vanaf|Passar a kW a partir de|Przejdź na kW od
+Décimales en kW|kW decimals|Nachkommastellen in kW|Decimales en kW|Decimali in kW|Decimalen in kW|Casas decimais em kW|Miejsca dziesiętne w kW
+Décimales en W|W decimals|Nachkommastellen in W|Decimales en W|Decimali in W|Decimalen in W|Casas decimais em W|Miejsca dziesiętne w W
+Garder les zéros finaux|Keep trailing zeros|Nachgestellte Nullen behalten|Conservar los ceros finales|Mantieni gli zeri finali|Nullen achteraan behouden|Manter os zeros finais|Zachowaj końcowe zera
+Espace avant l’unité|Space before the unit|Leerzeichen vor der Einheit|Espacio antes de la unidad|Spazio prima dell’unità|Spatie vóór de eenheid|Espaço antes da unidade|Spacja przed jednostką
+Design|Design|Design|Diseño|Design|Ontwerp|Design|Wygląd
+Couleur des lignes d’appareil|Device line color|Farbe der Gerätelinien|Color de las líneas de aparato|Colore delle linee dei dispositivi|Kleur van de apparaatlijnen|Cor das linhas dos aparelhos|Kolor linii urządzeń
+Épaisseur des lignes|Line width|Linienstärke|Grosor de las líneas|Spessore delle linee|Lijndikte|Espessura das linhas|Grubość linii
+Épaisseur à la puissance max|Width at max power|Stärke bei maximaler Leistung|Grosor a potencia máxima|Spessore alla potenza massima|Dikte bij max. vermogen|Espessura na potência máxima|Grubość przy mocy maks.
+Compter le port GEN|Include the GEN port|GEN-Anschluss mitzählen|Contar el puerto GEN|Conta la porta GEN|GEN-poort meetellen|Contar a porta GEN|Uwzględnij port GEN
+Compter le PV de revente|Include the export PV|Verkaufs-PV mitzählen|Contar el PV de venta|Conta il PV di vendita|Verkoop-PV meetellen|Contar o PV de venda|Uwzględnij PV sprzedażowe
+Épaisseur (minimum)|Width (minimum)|Stärke (Minimum)|Grosor (mínimo)|Spessore (minimo)|Dikte (minimum)|Espessura (mínima)|Grubość (minimalna)
+Taille des boules|Dot size|Größe der Punkte|Tamaño de los puntos|Dimensione dei punti|Grootte van de stippen|Tamanho dos pontos|Rozmiar kropek
+Affichage|Display|Anzeige|Visualización|Visualizzazione|Weergave|Apresentação|Wyświetlanie
+Transparence|Transparency|Transparenz|Transparencia|Trasparenza|Transparantie|Transparência|Przezroczystość
+Gris|Grey|Grau|Gris|Grigio|Grijs|Cinzento|Szary
+Griser aussi les cercles|Grey out circles too|Kreise ebenfalls ausgrauen|Poner en gris también los círculos|Ingrigisci anche i cerchi|Ook de cirkels grijs maken|Acinzentar também os círculos|Wyszarz także okręgi
+CSS de la carte|Card CSS|CSS der Karte|CSS de la tarjeta|CSS della scheda|CSS van de kaart|CSS do cartão|CSS karty
+CSS du dessin|Drawing CSS|CSS der Zeichnung|CSS del dibujo|CSS del disegno|CSS van de tekening|CSS do desenho|CSS rysunku
+Puissance qui donne la vitesse max|Power for max speed|Leistung für maximale Geschwindigkeit|Potencia para la velocidad máxima|Potenza per la velocità massima|Vermogen voor max. snelheid|Potência para a velocidade máxima|Moc dla prędkości maks.
+Vitesse max|Max speed|Maximale Geschwindigkeit|Velocidad máxima|Velocità massima|Max. snelheid|Velocidade máxima|Prędkość maks.
+Progression|Curve|Verlauf|Progresión|Progressione|Verloop|Progressão|Przebieg
+Aucune boule en dessous de|No dots below|Keine Punkte unter|Sin puntos por debajo de|Nessun punto sotto|Geen stippen onder|Sem pontos abaixo de|Brak kropek poniżej
+Désactiver les boules|Disable dots|Punkte deaktivieren|Desactivar los puntos|Disattiva i punti|Stippen uitschakelen|Desativar os pontos|Wyłącz kropki
+Entité|Entity|Entität|Entidad|Entità|Entiteit|Entidade|Encja
+Entité du compteur (Shelly)|Meter entity (Shelly)|Zähler-Entität (Shelly)|Entidad del contador (Shelly)|Entità del contatore (Shelly)|Meterentiteit (Shelly)|Entidade do contador (Shelly)|Encja licznika (Shelly)
+Nom du compteur|Meter name|Name des Zählers|Nombre del contador|Nome del contatore|Naam van de meter|Nome do contador|Nazwa licznika
+Nom de la valeur Deye|Deye value name|Name des Deye-Werts|Nombre del valor Deye|Nome del valore Deye|Naam van de Deye-waarde|Nome do valor Deye|Nazwa wartości Deye
+Valeurs affichées|Displayed values|Angezeigte Werte|Valores mostrados|Valori mostrati|Getoonde waarden|Valores mostrados|Wyświetlane wartości
+Nom|Name|Name|Nombre|Nome|Naam|Nome|Nazwa
+Icône|Icon|Symbol|Icono|Icona|Pictogram|Ícone|Ikona
+Couleur|Color|Farbe|Color|Colore|Kleur|Cor|Kolor
+Soutirage / décharge|Import / discharge|Bezug / Entladung|Consumo / descarga|Prelievo / scarica|Afname / ontlading|Consumo / descarga|Pobór / rozładowanie
+Injection / charge|Export / charge|Einspeisung / Ladung|Inyección / carga|Immissione / carica|Teruglevering / lading|Injeção / carga|Oddawanie / ładowanie
+Au repos|Idle|Im Leerlauf|En reposo|A riposo|In rust|Em repouso|W spoczynku
+Couleur au repos|Idle color|Farbe im Leerlauf|Color en reposo|Colore a riposo|Kleur in rust|Cor em repouso|Kolor w spoczynku
+Couleur du cercle|Circle color|Farbe des Kreises|Color del círculo|Colore del cerchio|Kleur van de cirkel|Cor do círculo|Kolor okręgu
+Colorer l’icône|Color the icon|Symbol einfärben|Colorear el icono|Colora l’icona|Pictogram kleuren|Colorir o ícone|Koloruj ikonę
+Colorer la valeur|Color the value|Wert einfärben|Colorear el valor|Colora il valore|Waarde kleuren|Colorir o valor|Koloruj wartość
+Sens affichés|Displayed directions|Angezeigte Richtungen|Sentidos mostrados|Direzioni mostrate|Getoonde richtingen|Sentidos mostrados|Wyświetlane kierunki
+Inverser le signe|Invert the sign|Vorzeichen umkehren|Invertir el signo|Inverti il segno|Teken omkeren|Inverter o sinal|Odwróć znak
+Compter comme zéro jusqu’à|Treat as zero up to|Als null werten bis|Contar como cero hasta|Considera zero fino a|Als nul tellen tot|Contar como zero até|Traktuj jako zero do
+État pendant la coupure|State during the outage|Zustand beim Ausfall|Estado durante el corte|Stato durante l’interruzione|Status tijdens de uitval|Estado durante a falha|Stan podczas awarii
+Texte affiché|Displayed text|Angezeigter Text|Texto mostrado|Testo mostrato|Getoonde tekst|Texto mostrado|Wyświetlany tekst
+Icône affichée|Displayed icon|Angezeigtes Symbol|Icono mostrado|Icona mostrata|Getoond pictogram|Ícone mostrado|Wyświetlana ikona
+Valeur affichée|Displayed value|Angezeigter Wert|Valor mostrado|Valore mostrato|Getoonde waarde|Valor mostrado|Wyświetlana wartość
+Anneau solaire, réseau, batterie|Solar, grid, battery ring|Ring Solar, Netz, Batterie|Anillo solar, red, batería|Anello solare, rete, batteria|Ring zon, net, batterij|Anel solar, rede, bateria|Pierścień solar, sieć, bateria
+Soustraire les appareils côté maison|Subtract home-side devices|Geräte der Hausseite abziehen|Restar los aparatos del lado casa|Sottrai i dispositivi lato casa|Apparaten aan huiszijde aftrekken|Subtrair os aparelhos do lado da casa|Odejmij urządzenia po stronie domu
+Lignes affichées|Displayed rows|Angezeigte Zeilen|Filas mostradas|Righe mostrate|Getoonde regels|Linhas mostradas|Wyświetlane wiersze
+Sortie AC|AC output|AC-Ausgang|Salida CA|Uscita AC|AC-uitgang|Saída CA|Wyjście AC
+Puissance batterie|Battery power|Batterieleistung|Potencia de la batería|Potenza batteria|Batterijvermogen|Potência da bateria|Moc baterii
+Charge batterie (%)|Battery charge (%)|Batterieladung (%)|Carga de la batería (%)|Carica batteria (%)|Batterijlading (%)|Carga da bateria (%)|Naładowanie baterii (%)
+Facteur sur GRID|GRID factor|GRID-Faktor|Factor sobre GRID|Fattore su GRID|GRID-factor|Fator sobre GRID|Mnożnik GRID
+Inverser GRID|Invert GRID|GRID umkehren|Invertir GRID|Inverti GRID|GRID omkeren|Inverter GRID|Odwróć GRID
+Inverser la batterie|Invert the battery|Batterie umkehren|Invertir la batería|Inverti la batteria|Batterij omkeren|Inverter a bateria|Odwróć baterię
+PV total (une ou plusieurs entités)|Total PV (one or more entities)|PV gesamt (eine oder mehrere Entitäten)|PV total (una o varias entidades)|PV totale (una o più entità)|PV totaal (één of meer entiteiten)|PV total (uma ou várias entidades)|Suma PV (jedna lub więcej encji)
+Entité de charge (%)|Charge entity (%)|Ladestand-Entität (%)|Entidad de carga (%)|Entità di carica (%)|Ladingsentiteit (%)|Entidade de carga (%)|Encja naładowania (%)
+Décimales de la charge|Charge decimals|Nachkommastellen des Ladestands|Decimales de la carga|Decimali della carica|Decimalen van de lading|Casas decimais da carga|Miejsca dziesiętne naładowania
+Jaune en dessous de|Yellow below|Gelb unter|Amarillo por debajo de|Giallo sotto|Geel onder|Amarelo abaixo de|Żółty poniżej
+Rouge en dessous de|Red below|Rot unter|Rojo por debajo de|Rosso sotto|Rood onder|Vermelho abaixo de|Czerwony poniżej
+Nom de la sortie|Output name|Name des Ausgangs|Nombre de la salida|Nome dell’uscita|Naam van de uitgang|Nome da saída|Nazwa wyjścia
+Couleur de la sortie|Output color|Farbe des Ausgangs|Color de la salida|Colore dell’uscita|Kleur van de uitgang|Cor da saída|Kolor wyjścia
+Raccordement|Connection|Anschluss|Conexión|Collegamento|Aansluiting|Ligação|Podłączenie
+Afficher à zéro|Show at zero|Bei null anzeigen|Mostrar en cero|Mostra a zero|Tonen bij nul|Mostrar a zero|Pokaż przy zerze
+Afficher la valeur 0|Show the value 0|Wert 0 anzeigen|Mostrar el valor 0|Mostra il valore 0|Waarde 0 tonen|Mostrar o valor 0|Pokaż wartość 0
+Inverser le sens des boules|Reverse the dots|Richtung der Punkte umkehren|Invertir el sentido de los puntos|Inverti il verso dei punti|Richting van de stippen omkeren|Inverter o sentido dos pontos|Odwróć kierunek kropek
+Garder le signe négatif|Keep the negative sign|Minuszeichen behalten|Conservar el signo negativo|Mantieni il segno negativo|Minteken behouden|Manter o sinal negativo|Zachowaj znak minus
+Débit fixe (vide = selon la puissance)|Fixed rate (empty = by power)|Feste Rate (leer = nach Leistung)|Ritmo fijo (vacío = según la potencia)|Ritmo fisso (vuoto = in base alla potenza)|Vast tempo (leeg = volgens vermogen)|Ritmo fixo (vazio = conforme a potência)|Stałe tempo (puste = według mocy)
+Conditions (YAML)|Conditions (YAML)|Bedingungen (YAML)|Condiciones (YAML)|Condizioni (YAML)|Voorwaarden (YAML)|Condições (YAML)|Warunki (YAML)
+Décimales|Decimals|Nachkommastellen|Decimales|Decimali|Decimalen|Casas decimais|Miejsca dziesiętne
+Unité|Unit|Einheit|Unidad|Unità|Eenheid|Unidade|Jednostka
+Template|Template|Template|Plantilla|Template|Template|Template|Szablon
+Clic|Tap|Tippen|Pulsación|Tocco|Tikken|Toque|Dotknięcie
+Appui long|Long press|Langes Drücken|Pulsación larga|Pressione prolungata|Lang indrukken|Toque longo|Długie naciśnięcie
+Double clic|Double tap|Doppeltippen|Doble pulsación|Doppio tocco|Dubbel tikken|Toque duplo|Podwójne dotknięcie
+Ajoute la puissance PV à GRID, BAT et LOAD, dans chaque onduleur.|Adds PV power to GRID, BAT and LOAD in each inverter.|Zeigt die PV-Leistung neben GRID, BAT und LOAD in jedem Wechselrichter.|Añade la potencia PV a GRID, BAT y LOAD en cada inversor.|Aggiunge la potenza PV a GRID, BAT e LOAD in ogni inverter.|Voegt het PV-vermogen toe aan GRID, BAT en LOAD in elke omvormer.|Acrescenta a potência PV a GRID, BAT e LOAD em cada inversor.|Dodaje moc PV do GRID, BAT i LOAD w każdym falowniku.
+Les réglages d’un Deye retiré sont gardés : ils reviennent si tu augmentes de nouveau le nombre.|Settings of a removed Deye are kept and come back if you raise the number again.|Die Einstellungen eines entfernten Deye bleiben erhalten und sind wieder da, wenn du die Anzahl erhöhst.|Los ajustes de un Deye retirado se conservan y vuelven si aumentas de nuevo el número.|Le impostazioni di un Deye rimosso restano salvate e tornano se aumenti di nuovo il numero.|Instellingen van een verwijderde Deye blijven bewaard en komen terug als je het aantal weer verhoogt.|As definições de um Deye retirado são guardadas e voltam se aumentares de novo o número.|Ustawienia usuniętego Deye są zachowane i wracają po ponownym zwiększeniu liczby.
+Sert à estimer le temps restant.|Used to estimate the remaining time.|Dient zur Schätzung der Restzeit.|Sirve para estimar el tiempo restante.|Serve a stimare il tempo rimanente.|Wordt gebruikt om de resterende tijd te schatten.|Serve para estimar o tempo restante.|Służy do szacowania pozostałego czasu.
+Échelle des barres et de la jauge.|Scale of the bars and the gauge.|Skala der Balken und der Rundanzeige.|Escala de las barras y del medidor.|Scala delle barre e dell’indicatore.|Schaal van de balken en de meter.|Escala das barras e do medidor.|Skala pasków i wskaźnika.
+Le cercle clignote en rouge ; 0 pour désactiver.|The circle flashes red; 0 to disable.|Der Kreis blinkt rot; 0 zum Deaktivieren.|El círculo parpadea en rojo; 0 para desactivar.|Il cerchio lampeggia in rosso; 0 per disattivare.|De cirkel knippert rood; 0 om uit te schakelen.|O círculo pisca a vermelho; 0 para desativar.|Okrąg miga na czerwono; 0 wyłącza.
+Exemple : Rouge: "#e5484d"|Example: Red: "#e5484d"|Beispiel: Rot: "#e5484d"|Ejemplo: Rojo: "#e5484d"|Esempio: Rosso: "#e5484d"|Voorbeeld: Rood: "#e5484d"|Exemplo: Vermelho: "#e5484d"|Przykład: Czerwony: "#e5484d"
+Vert si toutes les entités ont cet état, rouge sinon. Sans entité, la liaison est neutre.|Green if all entities have this state, red otherwise. Without an entity, the link is neutral.|Grün, wenn alle Entitäten diesen Zustand haben, sonst rot. Ohne Entität ist die Verbindung neutral.|Verde si todas las entidades tienen este estado, rojo si no. Sin entidad, el enlace es neutro.|Verde se tutte le entità hanno questo stato, altrimenti rosso. Senza entità il collegamento è neutro.|Groen als alle entiteiten deze status hebben, anders rood. Zonder entiteit is de koppeling neutraal.|Verde se todas as entidades tiverem este estado, vermelho caso contrário. Sem entidade, a ligação é neutra.|Zielony, gdy wszystkie encje mają ten stan, w przeciwnym razie czerwony. Bez encji połączenie jest neutralne.
+La puissance max se règle dans « Boules et vitesse ».|Max power is set in “Dots and speed”.|Die maximale Leistung wird unter „Punkte und Geschwindigkeit“ eingestellt.|La potencia máxima se ajusta en «Puntos y velocidad».|La potenza massima si imposta in «Punti e velocità».|Het max. vermogen stel je in bij ‘Stippen en snelheid’.|A potência máxima define-se em «Pontos e velocidade».|Moc maksymalną ustawia się w „Kropki i prędkość”.
+Boules par seconde à cette puissance ; 0 W donne 0.|Dots per second at this power; 0 W gives 0.|Punkte pro Sekunde bei dieser Leistung; 0 W ergibt 0.|Puntos por segundo a esta potencia; 0 W da 0.|Punti al secondo a questa potenza; 0 W dà 0.|Stippen per seconde bij dit vermogen; 0 W geeft 0.|Pontos por segundo a esta potência; 0 W dá 0.|Kropki na sekundę przy tej mocy; 0 W daje 0.
+1 si la valeur est juste, 10 si elle est remontée dix fois trop petite.|1 if the value is right, 10 if it is reported ten times too small.|1, wenn der Wert stimmt; 10, wenn er zehnmal zu klein gemeldet wird.|1 si el valor es correcto, 10 si llega diez veces más pequeño.|1 se il valore è corretto, 10 se arriva dieci volte più piccolo.|1 als de waarde klopt, 10 als ze tien keer te klein wordt gemeld.|1 se o valor estiver certo, 10 se chegar dez vezes mais pequeno.|1, jeśli wartość jest poprawna, 10, jeśli jest dziesięć razy za mała.
+Placement des Deye (par étages)|Deye placement (tiered)|Platzierung der Deye (in Ebenen)|Colocación de los Deye (por niveles)|Posizione dei Deye (a livelli)|Plaatsing van de Deye (in lagen)|Posição dos Deye (por níveis)|Rozmieszczenie Deye (piętrowy)
+Arrivée GRID|GRID entry|GRID-Eingang|Entrada GRID|Ingresso GRID|GRID-ingang|Entrada GRID|Wejście GRID
+Départ LOAD|LOAD exit|LOAD-Ausgang|Salida LOAD|Uscita LOAD|LOAD-uitgang|Saída LOAD|Wyjście LOAD
+`.trim().split('\n').map(l => l.split('|')).map(w => [w[0], Object.fromEntries(Object.keys(LANGS).map((k, i) => [k, w[i]]))]));
+const tr = (s, l) => WORDS[s]?.[l] ?? WORDS[s]?.en ?? s;
+/* Langue choisie, sinon celle de Home Assistant, sinon l'anglais. */
+const langOf = (cfg, h) => { if (LANGS[cfg?.language]) return cfg.language; const l = String(h?.locale?.language || h?.language || document.documentElement.lang || navigator.language || 'en').toLowerCase().split(/[-_]/)[0]; return LANGS[l] ? l : 'en'; };
+
 /* ───────── Réglages d'origine ───────── */
 const RED = '#e5484d', GREEN = '#2e9e5b', AMBER = '#f59e0b', PINK = '#d6589f', SLATE = '#5b7fa6';
 const inverter = n => ({ name: `Deye ${String(n).padStart(2, '0')}`, icon: 'mdi:current-ac', color: SLATE, rows: ['grid', 'battery', 'load'],
@@ -46,7 +307,7 @@ const inverter = n => ({ name: `Deye ${String(n).padStart(2, '0')}`, icon: 'mdi:
   solar: { name: `PV Deye ${String(n).padStart(2, '0')}`, icon: 'mdi:solar-power', color: AMBER, color_icon: true, color_value: false },
   generator: { entity: '', name: 'GEN', color: AMBER } });
 const DEFAULTS = {
-  title: '', layout: 'original', design: 'classique', inverter_layout: 'cote', grid_position: 'milieu', load_position: 'milieu', inverter_style: 'liste', inverter_solar: false, flow_style: 'boules', solar_mode: 'total', load_source: 'calcul', clickable_entities: true,
+  language: 'auto', title: '', layout: 'original', design: 'classique', inverter_layout: 'cote', grid_position: 'milieu', load_position: 'milieu', inverter_style: 'liste', inverter_solar: false, flow_style: 'boules', solar_mode: 'total', load_source: 'calcul', clickable_entities: true,
   kilo_threshold: 1000, base_decimals: 0, kilo_decimals: 2, keep_trailing_zeros: true, unit_white_space: true,
   disable_dots: false, max_power: 12000, max_speed: 3, speed_curve: 'douce', threshold: 10, dot_size: 4.5, wire_width: 2, wire_width_mode: 'fixe', wire_width_max: 12, line_color: 'appareil',
   display_zero_lines: { mode: 'grey_out', transparency: 80, grey_color: '#b8bcc2', grey_out_circles: false },
@@ -80,8 +341,11 @@ const total = (d, k) => sum(...d.map(x => x[k]));
 const neg = (v, on) => v == null || !on ? v : -v;
 /* Nombre d'onduleurs : le réglage, sinon la longueur de la liste, sinon 2. */
 const countOf = cfg => Math.min(16, Math.max(1, Math.round(+cfg?.inverter_count || (cfg?.inverters || []).length || 2)));
-const full = cfg => {
-  const c = merge(DEFAULTS, cfg);
+/* Réglages d'origine avec les noms dans la langue demandée. */
+const NAMES = ['name', 'meter_name', 'output_name', 'label_alert'], DEF = {};
+const defaults = l => DEF[l] ||= JSON.parse(JSON.stringify(DEFAULTS), (k, v) => NAMES.includes(k) ? tr(v, l) : v);
+const full = (cfg, l) => {
+  const c = merge(defaults(l), cfg);
   c.inverter_count = countOf(cfg); c.inverters = Array.from({ length: c.inverter_count }, (_, i) => merge(inverter(i + 1), (cfg.inverters || [])[i]));
   if (c.inverter_solar) c.inverters.forEach(x => { x.rows = [...new Set([...(x.rows || []), 'pv'])]; }); /* ligne PV dans chaque Deye */
   c.devices = (cfg.devices || []).filter(Boolean).map(d => merge(DEVICE, d));
@@ -371,26 +635,28 @@ const EXAMPLE = { grid: { entity: 'exemple.grid', meter: 'exemple.meter_grid' },
 const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
 const hasEntity = cfg => { let y = false; JSON.stringify(cfg, (k, v) => { if (typeof v === 'string' && k !== 'type' && ENTITY.test(v)) y = true; return v; }); return y; };
 /* Les réglages d'apparence sont gardés, seuls les capteurs manquants viennent de l'exemple. */
-const withExample = cfg => { const o = { ...cfg };
+const withExample = (cfg, l) => { const o = { ...cfg };
   for (const k of ['grid', 'home', 'co2', 'battery', 'sync']) { o[k] = { ...cfg[k] }; for (const q in EXAMPLE[k]) if (o[k][q] == null || o[k][q] === '' || Array.isArray(o[k][q]) && !o[k][q].length) o[k][q] = EXAMPLE[k][q]; }
   o.inverters = Array.from({ length: countOf(cfg) }, (_, k) => k + 1).map(i => { const a = (cfg.inverters || [])[i - 1] || {}, e = exInv(i); return { ...a, ...e, generator: { ...a.generator, ...e.generator } }; });
-  if (!(cfg.devices || []).length) o.devices = EXAMPLE.devices; o.clickable_entities = false; return o; };
+  if (!(cfg.devices || []).length) o.devices = EXAMPLE.devices.map(d => ({ ...d, name: tr(d.name, l) })); o.clickable_entities = false; return o; };
 
 /* ───────── Carte ───────── */
 class DeyeDualFlowCard extends HTMLElement {
   setConfig(cfg) {
-    this.example = !hasEntity(cfg); if (this.example) this.ex = exStates(countOf(cfg)); const c = full(this.example ? withExample(cfg) : cfg);
+    this.cfg = cfg; const lg = this.lg = langOf(cfg, this._h);
+    this.example = !hasEntity(cfg); if (this.example) this.ex = exStates(countOf(cfg)); const c = full(this.example ? withExample(cfg, lg) : cfg, lg);
     if (!LAYOUTS[c.layout]) throw new Error('layout : ' + Object.keys(LAYOUTS).join(', '));
     if (!DESIGNS[c.design]) throw new Error('design : ' + Object.keys(DESIGNS).join(', '));
     for (const [k, l] of [['inverter_layout', ['cote', 'pile', 'fusion', 'rack']], ['grid_position', ['haut', 'milieu', 'bas']], ['load_position', ['haut', 'milieu', 'bas']], ['inverter_style', ['liste', 'barres', 'jauge', 'ports']], ['flow_style', ['boules', 'tirets', 'fleches', 'cometes']]]) if (!l.includes(c[k])) throw new Error(k + ' : ' + l.join(', '));
     if (c.home.mix !== 'aucun' && !MIX[c.home.mix]) throw new Error('home.mix : aucun, ' + Object.keys(MIX).join(', '));
-    if (!(c.max_power > 0) || !(c.max_speed >= 0)) throw new Error('max_power doit être > 0 et max_speed >= 0');
+    if (!(c.max_power > 0) || !(c.max_speed >= 0)) throw new Error('max_power > 0, max_speed >= 0');
     this.c = c; this.sig = null; this.ids = null; this.unsubscribe(); this.tpl = {};
     const ids = new Set(); JSON.stringify(c, (k, v) => { if (typeof v === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(v)) ids.add(v); return v; }); this.ids = [...ids];
     if (this._h) { this.subscribe(); this.update(); }
   }
   set hass(h) {
     const old = this._h; this._h = h; if (!this.c) return;
+    if (langOf(this.cfg, h) !== this.lg) return this.setConfig(this.cfg);
     if (!old) this.subscribe();
     if (!old || old.locale !== h.locale || this.ids.some(i => old.states[i] !== h.states[i])) this.update();
   }
@@ -415,7 +681,7 @@ class DeyeDualFlowCard extends HTMLElement {
     const s = id && this.states[id]; if (!s) return null; const v = parseFloat(s.state); if (!isFinite(v)) return null;
     return v * ({ kW: 1000, MW: 1e6 }[s.attributes.unit_of_measurement] || 1);
   }
-  nf(v, d, keep = this.c.keep_trailing_zeros) { const l = this._h.locale?.language || this._h.language || 'fr'; return new Intl.NumberFormat(l, { minimumFractionDigits: keep ? d : 0, maximumFractionDigits: d }).format(Object.is(Math.round(v * 10 ** d), -0) ? 0 : v); }
+  nf(v, d, keep = this.c.keep_trailing_zeros) { const l = LANGS[this.c.language] ? this.c.language : this._h.locale?.language || this._h.language || 'fr'; return new Intl.NumberFormat(l, { minimumFractionDigits: keep ? d : 0, maximumFractionDigits: d }).format(Object.is(Math.round(v * 10 ** d), -0) ? 0 : v); }
   power(w, o = {}) {
     if (w == null) return '–'; const c = this.c, sp = (o.unit_white_space ?? c.unit_white_space) ? '\u00a0' : '', u = o.unit_of_measurement;
     if (u && !['W', 'kW', 'MW'].includes(u)) return this.nf(w, o.decimals ?? 0) + sp + u;
@@ -488,7 +754,7 @@ class DeyeDualFlowCard extends HTMLElement {
       const { x, y, k: kind, pos } = n[k];
       if (kind === 'group') {
         const { w, h } = n[k], gr = k === 'sun' ? { color: c.solar_total.color, name: '' } : c.inverter_group; if (k !== 'sun' && !gr.show) continue;
-        back += `<g class="${k === 'sun' ? 'gsun' : 'grp'}" style="--c:${esc(hex(gr.color))}"><rect class="zone" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${n[k].rx || 34}"/><text x="${n[k].lx ?? x}" y="${y + h / 2 + 18}" class="s">${esc(gr.name)}</text></g>`;
+        back += `<g class="${k === 'sun' ? 'gsun' : 'grp'}" style="--c:${esc(hex(gr.color))}"><rect class="zone" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${n[k].rx || 34}"/><text x="${n[k].lx ?? x}" y="${y + h / 2 + 18}" class="s" ${gr.name.length > 10 ? 'data-max="68"' : ''}>${esc(gr.name)}</text></g>`;
         grow(x - w / 2, y - h / 2, x + w / 2, y + h / 2 + (gr.name ? 22 : 0));
       } else if (kind === 'sync') {
         const q = c.sync; this.info[k] = { cfg: {}, ent: [].concat(q.entity)[0] };
@@ -525,14 +791,14 @@ class DeyeDualFlowCard extends HTMLElement {
         nodes += `<g class="inv" style="--c:${esc(hex(iv[0].color))};--ic:var(--c)"><rect class="bx" x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${rr}"/><path class="hd" fill="none" d="M${x0} ${y0 + 36}V${y0 + rr}a${rr} ${rr} 0 0 1 ${rr} ${-rr}H${x0 + w - rr}a${rr} ${rr} 0 0 1 ${rr} ${rr}V${y0 + 36}Z"/><rect x="${x0 + 6}" y="${yt + 5}" width="${w - 12}" height="25" rx="10" fill="var(--c)" fill-opacity=".09"/>
           ${all.map((q, m) => `<circle cx="${cx(m) - q[2].length * 7.6 - 8}" cy="${y0 + 20}" r="3.5" fill="${esc(q[3])}"/><text x="${cx(m)}" y="${y0 + 24}" class="b e" style="font-size:12px" data-max="34">${q[2]}</text>`).join('')}
           ${iv.map((v, i) => { const yy = y0 + 36 + 24 * i + 18; return open('inv' + i, v, v.output || v.grid, hex(v.color)) + `<rect x="${x0 + 6}" y="${yy - 16}" width="88" height="23" fill="transparent"/><text x="${x0 + 16}" y="${yy}" class="x" style="font-size:12.5px" data-max="78">${esc(v.name)}</text></g>` + all.map((q, m) => val('inv' + i + q[1], q[0] === 'load' ? v.load || v.output : q[0] === 'pv' ? v.pv || v.pv1 : v[q[0]] || '', cx(m), yy)).join(''); }).join('')}
-          <text x="${x0 + 16}" y="${yt + 22}" class="b" style="font-size:12.5px">Total</text>${all.map((q, m) => T('duo' + q[1], cx(m), yt + 22, 'v sm e', '', 52)).join('')}</g>`;
+          <text x="${x0 + 16}" y="${yt + 22}" class="b" style="font-size:12.5px">${esc(tr('Total', this.lg))}</text>${all.map((q, m) => T('duo' + q[1], cx(m), yt + 22, 'v sm e', '', 52)).join('')}</g>`;
         grow(x0, y0, x0 + w, y0 + h);
       } else if (kind === 'duo') { /* tuile unique : une colonne par onduleur et le total */
         const w = 246, x0 = x - w / 2, y0 = y - 65, cx = [118, 176, 234].map(v => x0 + v), all = [['grid', 'g', 'GRID', gC, 'grid'], ['pv', 'p', 'PV', node.pv0[2], 'pv'], ['output', 'o', 'AC', hex(iv[0].color), 'output'], ['battery', 'b', 'BAT', bC, 'battery'], ['load', 'l', 'LOAD', hC, 'load']].filter(q => (iv[0].rows || []).includes(q[0]));
         const st = Math.min(28, 90 / Math.max(1, all.length)), top = y0 + 36 + (90 - st * all.length) / 2, rr = D.rr || 21;
         const val = (id, ent, vx, yy) => { ent = [].concat(ent)[0]; this.info[id] = { cfg: {}, ent }; return `<g data-k="${id}" class="${ent && c.clickable_entities ? 'tap' : ''}"><rect x="${vx - 54}" y="${yy - 14}" width="54" height="20" fill="transparent"/>${T(id, vx, yy, 'v sm e', '', 52)}</g>`; };
         nodes += `<g class="inv" style="--c:${esc(hex(iv[0].color))};--ic:var(--c)"><rect class="bx" x="${x0}" y="${y0}" width="${w}" height="130" rx="${rr}"/><path class="hd" fill="none" d="M${x0} ${y0 + 36}V${y0 + rr}a${rr} ${rr} 0 0 1 ${rr} ${-rr}H${x0 + w - rr}a${rr} ${rr} 0 0 1 ${rr} ${rr}V${y0 + 36}Z"/><rect x="${cx[2] - 56}" y="${y0 + 40}" width="62" height="84" rx="10" fill="var(--c)" fill-opacity=".09"/>
-          ${iv.map((q, i) => `<text x="${cx[i]}" y="${y0 + 25}" class="b e" style="font-size:12.5px" data-max="48">${esc(q.name)}</text>`).join('')}<text x="${cx[2]}" y="${y0 + 25}" class="b e" style="font-size:12.5px">Total</text>
+          ${iv.map((q, i) => `<text x="${cx[i]}" y="${y0 + 25}" class="b e" style="font-size:12.5px" data-max="48">${esc(q.name)}</text>`).join('')}<text x="${cx[2]}" y="${y0 + 25}" class="b e" style="font-size:12.5px">${esc(tr('Total', this.lg))}</text>
           ${all.map((q, m) => { const yy = top + st * (m + .5) + 5; return `<circle cx="${x0 + 14}" cy="${yy - 4}" r="4" fill="${esc(q[3])}"/><text x="${x0 + 23}" y="${yy}" class="x" style="font-size:12.5px">${q[2]}</text>` + iv.map((v, i) => val('inv' + i + q[1], q[4] === 'load' ? v.load || v.output : v[q[4]] || '', cx[i], yy)).join('') + T('duo' + q[1], cx[2], yy, 'v sm e', '', 50); }).join('')}</g>`;
         grow(x0, y0, x0 + w, y0 + 130);
       } else if (kind === 'meter') {
@@ -558,7 +824,7 @@ class DeyeDualFlowCard extends HTMLElement {
         if (h.secondary_info || (h.autonomy && !one)) nodes += T('home2', x, y + hh + (pos && !(tile && !dbl) ? 32 : 16), 'x m halo');
         const mx = MIX[h.mix]; if (mx) {
           const [w, hgt, draw] = mx, base = one && disc && !tile ? 34 : hh, y0 = y + base + (pos && !(tile && !dbl) ? 26 : 8) + (h.secondary_info || (h.autonomy && !one) ? 18 : 0), x0 = x - w / 2;
-          nodes += `<g class="mix"><rect x="${x0}" y="${y0}" width="${w}" height="${hgt}" rx="${D.rr || 10}" fill="var(--bg)" ${['pourcentages', 'pastilles', 'icones'].includes(h.mix) ? '' : 'stroke="var(--mut)" stroke-opacity=".25"'}/>${draw([['s', 'Solaire', esc(hex(iv[0].solar.color)), 'mdi:solar-power'], ['g', 'Réseau', esc(gC), 'mdi:transmission-tower'], ['b', 'Batterie', esc(bC), 'mdi:battery']], x0, y0, T, icon)}</g>`; grow(x0, y0, x0 + w, y0 + hgt + 2);
+          nodes += `<g class="mix"><rect x="${x0}" y="${y0}" width="${w}" height="${hgt}" rx="${D.rr || 10}" fill="var(--bg)" ${['pourcentages', 'pastilles', 'icones'].includes(h.mix) ? '' : 'stroke="var(--mut)" stroke-opacity=".25"'}/>${draw([['s', tr('Solaire', this.lg), esc(hex(iv[0].solar.color)), 'mdi:solar-power'], ['g', tr('Réseau', this.lg), esc(gC), 'mdi:transmission-tower'], ['b', tr('Batterie', this.lg), esc(bC), 'mdi:battery']], x0, y0, T, icon)}</g>`; grow(x0, y0, x0 + w, y0 + hgt + 2);
         }
         grow(x - hw, y - hh, x + hw, y + hh + (pos ? 38 : 4));
       } else {
@@ -603,10 +869,10 @@ class DeyeDualFlowCard extends HTMLElement {
     }
     if (N !== 2) for (const k in e) { let X = 0, Y = 0; for (const [, t, a, b] of e[k].matchAll(/([MHV])(-?[\d.]+)(?: (-?[\d.]+))?/g)) { if (t === 'V') Y = +a; else X = +a; if (t === 'M') Y = +b; if (t !== 'M') grow(X - 8, Y - 8, X + 8, Y + 8); } }
     const P = 6, W = box[2] - box[0] + 2 * P, H = box[3] - box[1] + 2 * P;
-    const btn = c.buttons.map((b, i) => { this.info['btn' + i] = { cfg: b, ent: b.entity }; return `<button class="btn" data-k="btn${i}">${b.icon ? `<ha-icon icon="${esc(b.icon)}" style="--mdc-icon-size:20px"></ha-icon>` : ''}${esc(b.name || (b.icon ? '' : this.states[b.entity]?.attributes.friendly_name || 'Ouvrir'))}</button>`; }).join('');
+    const btn = c.buttons.map((b, i) => { this.info['btn' + i] = { cfg: b, ent: b.entity }; return `<button class="btn" data-k="btn${i}">${b.icon ? `<ha-icon icon="${esc(b.icon)}" style="--mdc-icon-size:20px"></ha-icon>` : ''}${esc(b.name || (b.icon ? '' : this.states[b.entity]?.attributes.friendly_name || tr('Ouvrir', this.lg)))}</button>`; }).join('');
     const chips = c.chips.length ? `<div class="chips">${c.chips.map((q, i) => { this.info['chip' + i] = { cfg: q, ent: [].concat(q.entity)[0] }; return `<button class="chip btn" data-k="chip${i}" style="--c:${esc(hex(q.color))}">${q.icon ? `<svg class="ci" viewBox="0 0 24 24"><path data-icon="${esc(q.icon)}" d="${MDI[q.icon] || ''}"/></svg>` : ''}<span><small>${esc(q.name || this.states[[].concat(q.entity)[0]]?.attributes.friendly_name || '')}</small><b></b></span></button>`; }).join('')}</div>` : '';
     this.stop(); if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
-    this.shadowRoot.innerHTML = `<style>${BASE_CSS}${D.css}</style><ha-card>${c.title ? `<h2>${esc(c.title)}</h2>` : ''}${c.chips_position === 'haut' ? chips : ''}<svg class="${c.wire_width_mode === 'puissance' ? 'pw' : ''} fs-${c.flow_style}" style="--wire:${+c.wire_width}px;max-width:${Math.round(W * 1.3)}px" viewBox="${box[0] - P} ${box[1] - P} ${W} ${H}" role="group" aria-label="Flux d'énergie des onduleurs">${back}<g>${edges}</g>${nodes}${later}</svg>${c.chips_position === 'haut' ? '' : chips}${btn ? `<div class="btns">${btn}</div>` : ''}${this.example ? '<div class="exm">Valeurs d’exemple</div>' : ''}</ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${BASE_CSS}${D.css}</style><ha-card>${c.title ? `<h2>${esc(c.title)}</h2>` : ''}${c.chips_position === 'haut' ? chips : ''}<svg class="${c.wire_width_mode === 'puissance' ? 'pw' : ''} fs-${c.flow_style}" style="--wire:${+c.wire_width}px;max-width:${Math.round(W * 1.3)}px" viewBox="${box[0] - P} ${box[1] - P} ${W} ${H}" role="group" aria-label="${esc(tr("Flux d'énergie des onduleurs", this.lg))}">${back}<g>${edges}</g>${nodes}${later}</svg>${c.chips_position === 'haut' ? '' : chips}${btn ? `<div class="btns">${btn}</div>` : ''}${this.example ? `<div class="exm">${esc(tr('Valeurs d’exemple', this.lg))}</div>` : ''}</ha-card>`;
     const root = this.shadowRoot, card = root.querySelector('ha-card'), svg = root.querySelector('svg:not(.ci)');
     if (c.style_ha_card) card.style.cssText += ';' + c.style_ha_card; if (c.style_card_content) svg.style.cssText += ';' + c.style_card_content;
     this.t = {}; root.querySelectorAll('[data-t]').forEach(x => this.t[x.dataset.t] = x); this.nd = {};
@@ -699,7 +965,7 @@ class DeyeDualFlowCard extends HTMLElement {
     if (m.soc != null) { if (!c.battery.icon) { const s = Math.round(m.soc / 10) * 10; this.setIcon('bat', s >= 100 ? 'mdi:battery' : 'mdi:battery-' + Math.max(10, s)); } if (this.t.bat_2) this.t.bat_2.style.fill = m.soc < c.battery.severity_red ? '#e53935' : m.soc < c.battery.severity_yellow ? '#c98a00' : ''; }
     [...L.map((q, i) => ['L' + i, q]), ...R.map((q, i) => ['R' + i, q])].forEach(([k, q]) => { this.set(k, q.zero && !q.x.display_zero_state ? '' : this.power(q.v, q.x)); this.set(k + '_2', this.secondary(q.x.secondary_info)); this.nd[k]?.classList.toggle('al', q.x.alert_above > 0 && q.v >= q.x.alert_above); tint(k, q.zero && (hex(q.x.color_idle) || grey) || hex(q.x.color)); this.flow(k, q.v, q.x); });
     if (c.co2.state_type === 'percentage') this.set('co2', m.clean == null ? '–' : this.nf(m.clean, c.co2.decimals ?? 0) + '\u00a0%'); else P('co2', m.co2, c.co2); this.set('co2_2', this.secondary(c.co2.secondary_info));
-    P('homeD', m.hD, c.home); P('homeM', m.hM, c.home); P('homeT', m.hM ?? m.hD, c.home); const La = m.mL ?? m.dL, aut = c.home.autonomy && La > 0 && m.dG != null ? Math.round((1 - Math.min(Math.max(m.dG, 0), La) / La) * 100) : null, autT = aut == null ? '' : (this.t.aut && DESIGNS[c.design].shape === 'tuile' ? '' : 'auto. ') + aut + '\u00a0%';
+    P('homeD', m.hD, c.home); P('homeM', m.hM, c.home); P('homeT', m.hM ?? m.hD, c.home); const La = m.mL ?? m.dL, aut = c.home.autonomy && La > 0 && m.dG != null ? Math.round((1 - Math.min(Math.max(m.dG, 0), La) / La) * 100) : null, autT = aut == null ? '' : (this.t.aut && DESIGNS[c.design].shape === 'tuile' ? '' : tr('auto.', this.lg) + ' ') + aut + '\u00a0%';
     this.set('aut', autT); this.set('home2', this.secondary(c.home.secondary_info) || (this.t.aut ? '' : autT));
     const hd = c.home.display; if (hd === 'double') { this.set('lmeter', c.home.meter_name + ' ' + this.power(m.mL)); this.set('lmeter_2', c.home.inverter_name + ' ' + this.power(m.dL)); } else P('lmeter', hd === 'deye' ? m.dL : m.mL ?? m.dL); this.flow('load', m.mL ?? m.dL);
     const gd = c.grid.display, M = m.mG ?? m.dG; if (gd === 'double') { this.set('meter', c.grid.meter_name + ' ' + this.power(m.mG)); this.set('meter_2', c.home.inverter_name + ' ' + this.power(m.dG)); } else P('meter', gd === 'deye' ? m.dG : M);
@@ -749,6 +1015,7 @@ const invPage = [F.text('name'), F.row(F.icon('icon'), F.color('color')), F.sel(
   F.flat('Panneaux solaires', 'mdi:solar-panel', F.ent('pv', true), F.ent('pv1'), F.ent('pv2'), F.ent('pv3')), F.box('solar', 'Cercle PV', 'mdi:solar-power', ...LOOK, F.color('color'), TINT, INFO, ACTIONS),
   F.box('generator', 'Port GEN', 'mdi:engine', F.ent('entity', true), F.text('name'), F.color('color'), ACTIONS)];
 const COUNT = [{ name: 'inverter_count', selector: { number: { min: 1, max: 16, step: 1, mode: 'slider' } } }];
+const LANGUAGE = [F.sel('language', { auto: 'Automatique (langue de Home Assistant)', ...LANGS })];
 const PAGES = [
   ['', 'Nombre de Deye', 'mdi:counter', COUNT],
   ['', 'Apparence', 'mdi:palette-outline', [F.flat('Lignes et boules', 'mdi:vector-line', F.sel('wire_width_mode', { fixe: 'Fixe', puissance: 'Selon la puissance' }), F.row(F.num('wire_width', .5, 8, .1, 'px'), F.num('wire_width_max', 1, 30, .5, 'px'), F.num('dot_size', 1, 10, .5, 'px')), F.sel('line_color', { appareil: 'De l’appareil', source: 'De la source' })),
@@ -757,6 +1024,7 @@ const PAGES = [
   ['', 'Valeurs et affichage', 'mdi:view-dashboard-outline', [F.text('title'), F.bool('inverter_solar'), F.sel('solar_mode', { total: 'Total par onduleur', detail: 'Détail PV1, PV2, PV3' }), F.sel('load_source', { calcul: 'Calculée : GRID + sortie AC', entite: 'Entité LOAD', compteur: 'Calée sur le compteur' }),
     F.row(F.bool('clickable_entities'), F.bool('sort_devices'), F.sel('chips_position', { bas: 'En bas', haut: 'En haut' })), F.flat('Format des nombres', 'mdi:decimal', F.row(F.num('kilo_threshold', 0, 1e5, 1, 'W'), F.num('kilo_decimals', 0, 3, 1), F.num('base_decimals', 0, 3, 1), F.bool('keep_trailing_zeros'), F.bool('unit_white_space')))]],
   ['', 'Boules et vitesse', 'mdi:speedometer', [F.num('max_power', 100, 1e6, 100, 'W'), F.num('max_speed', 0, 10, .1, 'boules/s'), F.sel('speed_curve', { douce: 'Douce', lineaire: 'Proportionnelle' }), F.num('threshold', 0, 1000, 1, 'W'), F.bool('disable_dots')]],
+  ['', 'Langue', 'mdi:translate', LANGUAGE],
   ['grid', 'Réseau', 'mdi:transmission-tower', [F.ent('entity'), F.ent('meter'), F.text('meter_name'), F.sel('display', { double: 'Compteur et Deye', compteur: 'Compteur', deye: 'Deye' }), ...LOOK, DUO, F.sel('color_circle', CIRCLE), TINT, F.sel('display_state', STATE), F.row(F.bool('invert_state'), F.num('display_zero_tolerance', 0, 1000, 1, 'W')), INFO,
     F.box('power_outage', 'Coupure de courant', 'mdi:transmission-tower-off', F.any('entity'), F.text('state_alert'), F.text('label_alert'), F.icon('icon_alert'), F.color('color_alert')), NUMBERS, ACTIONS]],
   ['solar_total', 'Total solaire', 'mdi:solar-power', [F.bool('show'), F.row(F.text('name'), F.color('color')), F.ent('entity', true), F.row(F.bool('include_generator'), F.bool('include_resale'))]],
@@ -789,14 +1057,14 @@ const DEV_PAGE = [F.ent('entity'), F.sel('side', { grid: 'Côté réseau (avant 
   F.flat('Affichage à zéro', 'mdi:numeric-0-box-outline', F.row(F.bool('display_zero'), F.bool('display_zero_state'), F.num('display_zero_tolerance', 0, 1000, 1, 'W'))), F.flat('Animation', 'mdi:motion-play-outline', F.row(F.bool('inverted_animation'), F.bool('accept_negative')), F.num('calculate_flow_rate', 0, 10, .1, 'boules/s')), F.num('alert_above', 0, 100000, 50, 'W'), F.flat('Conditions de visibilité', 'mdi:eye-outline', F.obj('visibility')), NUMBERS, ACTIONS];
 const CHIP_PAGE = [F.ent('entity', true), F.text('name'), F.row(F.icon('icon'), F.color('color')), F.tpl('template'), F.row(F.num('decimals', 0, 4, 1), F.text('unit_of_measurement')), F.obj('colors'), ACTIONS];
 const BTN_PAGE = [F.text('name'), F.icon('icon'), F.any('entity'), F.act('tap_action'), F.act('hold_action'), F.act('double_tap_action')];
-const LABELS = { inverter_solar: 'Afficher le solaire (PV) dans les Deye', grid_position: 'Arrivée GRID', load_position: 'Départ LOAD', inverter_count: 'Nombre d’onduleurs Deye (1 à 16)', inverter_layout: 'Placement des Deye (par étages)', inverter_style: 'Contenu des tuiles Deye', flow_style: 'Animation', temperature: 'Température', rated_power: 'Puissance nominale', autonomy: 'Afficher l’autonomie (%)', fill: 'Remplir selon la charge', capacity: 'Capacité (kWh ou entité)', reserve: 'Réserve non utilisée', alert_above: 'Alerte au-dessus de', chips_position: 'Position du bandeau', colors: 'Couleur selon l’état (YAML)', voltage: 'Tension', voltage_decimals: 'Décimales de la tension', ok_state: 'État normal', show: 'Afficher', title: 'Titre', layout: 'Disposition', solar_mode: 'Panneaux', load_source: 'Valeur LOAD des Deye', clickable_entities: 'Éléments cliquables', sort_devices: 'Trier les appareils par puissance', kilo_threshold: 'Passer en kW à partir de', kilo_decimals: 'Décimales en kW', base_decimals: 'Décimales en W', keep_trailing_zeros: 'Garder les zéros finaux', unit_white_space: 'Espace avant l’unité',
+const LABELS = { language: 'Langue de la carte', inverter_solar: 'Afficher le solaire (PV) dans les Deye', grid_position: 'Arrivée GRID', load_position: 'Départ LOAD', inverter_count: 'Nombre d’onduleurs Deye (1 à 16)', inverter_layout: 'Placement des Deye (par étages)', inverter_style: 'Contenu des tuiles Deye', flow_style: 'Animation', temperature: 'Température', rated_power: 'Puissance nominale', autonomy: 'Afficher l’autonomie (%)', fill: 'Remplir selon la charge', capacity: 'Capacité (kWh ou entité)', reserve: 'Réserve non utilisée', alert_above: 'Alerte au-dessus de', chips_position: 'Position du bandeau', colors: 'Couleur selon l’état (YAML)', voltage: 'Tension', voltage_decimals: 'Décimales de la tension', ok_state: 'État normal', show: 'Afficher', title: 'Titre', layout: 'Disposition', solar_mode: 'Panneaux', load_source: 'Valeur LOAD des Deye', clickable_entities: 'Éléments cliquables', sort_devices: 'Trier les appareils par puissance', kilo_threshold: 'Passer en kW à partir de', kilo_decimals: 'Décimales en kW', base_decimals: 'Décimales en W', keep_trailing_zeros: 'Garder les zéros finaux', unit_white_space: 'Espace avant l’unité',
   design: 'Design', line_color: 'Couleur des lignes d’appareil', wire_width_mode: 'Épaisseur des lignes', wire_width_max: 'Épaisseur à la puissance max', include_generator: 'Compter le port GEN', include_resale: 'Compter le PV de revente', wire_width: 'Épaisseur (minimum)', dot_size: 'Taille des boules', mode: 'Affichage', transparency: 'Transparence', grey_color: 'Gris', grey_out_circles: 'Griser aussi les cercles', style_ha_card: 'CSS de la carte', style_card_content: 'CSS du dessin',
   max_power: 'Puissance qui donne la vitesse max', max_speed: 'Vitesse max', speed_curve: 'Progression', threshold: 'Aucune boule en dessous de', disable_dots: 'Désactiver les boules', entity: 'Entité', meter: 'Entité du compteur (Shelly)', meter_name: 'Nom du compteur', inverter_name: 'Nom de la valeur Deye', display: 'Valeurs affichées', name: 'Nom', icon: 'Icône', color: 'Couleur',
   consumption: 'Soutirage / décharge', production: 'Injection / charge', idle: 'Au repos', color_idle: 'Couleur au repos', color_circle: 'Couleur du cercle', color_icon: 'Colorer l’icône', color_value: 'Colorer la valeur', display_state: 'Sens affichés', invert_state: 'Inverser le signe', display_zero_tolerance: 'Compter comme zéro jusqu’à', state_alert: 'État pendant la coupure', label_alert: 'Texte affiché', icon_alert: 'Icône affichée', color_alert: 'Couleur',
   state_type: 'Valeur affichée', ring: 'Anneau solaire, réseau, batterie', subtract_devices: 'Soustraire les appareils côté maison', rows: 'Lignes affichées', grid: 'GRID', output: 'Sortie AC', load: 'LOAD', battery: 'Puissance batterie', soc: 'Charge batterie (%)', grid_scale: 'Facteur sur GRID', invert_grid: 'Inverser GRID', invert_battery: 'Inverser la batterie', pv: 'PV total (une ou plusieurs entités)', pv1: 'PV1', pv2: 'PV2', pv3: 'PV3',
   state_of_charge: 'Entité de charge (%)', state_of_charge_decimals: 'Décimales de la charge', severity_yellow: 'Jaune en dessous de', severity_red: 'Rouge en dessous de', output_name: 'Nom de la sortie', output_color: 'Couleur de la sortie', side: 'Raccordement', display_zero: 'Afficher à zéro', display_zero_state: 'Afficher la valeur 0', inverted_animation: 'Inverser le sens des boules', accept_negative: 'Garder le signe négatif',
   calculate_flow_rate: 'Débit fixe (vide = selon la puissance)', visibility: 'Conditions (YAML)', decimals: 'Décimales', unit_of_measurement: 'Unité', template: 'Template', tap_action: 'Clic', hold_action: 'Appui long', double_tap_action: 'Double clic' };
-const HELP = { inverter_solar: 'Ajoute la puissance PV à GRID, BAT et LOAD, dans chaque onduleur.', inverter_count: 'Les réglages d’un Deye retiré sont gardés : ils reviennent si tu augmentes de nouveau le nombre.', capacity: 'Sert à estimer le temps restant.', rated_power: 'Échelle des barres et de la jauge.', alert_above: 'Le cercle clignote en rouge ; 0 pour désactiver.', colors: 'Exemple : Rouge: "#e5484d"', ok_state: 'Vert si toutes les entités ont cet état, rouge sinon. Sans entité, la liaison est neutre.', wire_width_max: 'La puissance max se règle dans « Boules et vitesse ».', include_resale: '', max_speed: 'Boules par seconde à cette puissance ; 0 W donne 0.', grid_scale: '1 si la valeur est juste, 10 si elle est remontée dix fois trop petite.' };
+const HELP = { language: 'Les noms que tu as saisis toi-même ne sont pas traduits.', inverter_solar: 'Ajoute la puissance PV à GRID, BAT et LOAD, dans chaque onduleur.', inverter_count: 'Les réglages d’un Deye retiré sont gardés : ils reviennent si tu augmentes de nouveau le nombre.', capacity: 'Sert à estimer le temps restant.', rated_power: 'Échelle des barres et de la jauge.', alert_above: 'Le cercle clignote en rouge ; 0 pour désactiver.', colors: 'Exemple : Rouge: "#e5484d"', ok_state: 'Vert si toutes les entités ont cet état, rouge sinon. Sans entité, la liaison est neutre.', wire_width_max: 'La puissance max se règle dans « Boules et vitesse ».', include_resale: '', max_speed: 'Boules par seconde à cette puissance ; 0 W donne 0.', grid_scale: '1 si la valeur est juste, 10 si elle est remontée dix fois trop petite.' };
 
 /* Couleurs #hex <-> [r, v, b], puis suppression de ce qui est égal au réglage d'origine. */
 const walk = (schema, v, f) => { const o = { ...v }; for (const s of schema) { if (s.schema) { if (s.name) o[s.name] = walk(s.schema, o[s.name] || {}, f); else Object.assign(o, walk(s.schema, o, f)); } else if (s.selector?.color_rgb) o[s.name] = f(o[s.name]); } return o; };
@@ -810,7 +1078,12 @@ const prune = (v, def) => { const o = {}; for (const k in v) { let x = v[k]; con
   o[k] = x; } return o; };
 const fromForm = (schema, v, def) => prune(listFields(schema, walk(schema, v, hex), x => Array.isArray(x) && x.length === 1 ? x[0] : x), def);
 
+/* Titres, choix et unités d'un formulaire dans la langue demandée. */
+const trSchema = (schema, l) => schema.map(x => { const o = { ...x }; if (x.title) o.title = tr(x.title, l); if (x.schema) o.schema = trSchema(x.schema, l);
+  const q = x.selector; if (q?.select) o.selector = { select: { ...q.select, options: q.select.options.map(p => ({ ...p, label: tr(p.label, l) })) } }; if (q?.number?.unit_of_measurement) o.selector = { number: { ...q.number, unit_of_measurement: tr(q.number.unit_of_measurement, l) } }; return o; });
+
 class DeyeDualFlowCardEditor extends HTMLElement {
+  L(s) { return tr(s, langOf(this.c, this._h)); }
   setConfig(c) { this.c = c; this._h && this.draw(); }
   set hass(h) { const first = !this._h; this._h = h; if (this.f) this.f.hass = h; if (first && this.c) this.draw(); }
   emit(c) { this.c = c; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: c }, bubbles: true, composed: true })); }
@@ -818,10 +1091,10 @@ class DeyeDualFlowCardEditor extends HTMLElement {
 
   /* Page ouverte : { path, title, icon, schema, def } ; path vide = racine de la configuration. */
   current() {
-    const p = this.page; if (p == null) return null;
-    if (typeof p === 'number') { const [path, title, icon, schema, picks] = PAGES[p], i = path.startsWith('inverters.') ? +path.slice(10) : -1; return { path, title, icon, schema, picks, def: !path ? DEFAULTS : i >= 0 ? inverter(i + 1) : DEFAULTS[path] }; }
+    const p = this.page, D = defaults(langOf(this.c, this._h)); if (p == null) return null;
+    if (typeof p === 'number') { const [path, title, icon, schema, picks] = PAGES[p], i = path.startsWith('inverters.') ? +path.slice(10) : -1; return { path, title: this.L(title), icon, schema, picks, def: !path ? D : i >= 0 ? inverter(i + 1) : D[path] }; }
     const [list, i] = p, item = (this.c[list] || [])[i]; if (!item) return null;
-    return { list, i, title: item.name || { devices: 'Appareil ', chips: 'Info ', buttons: 'Bouton ' }[list] + (i + 1), icon: item.icon || { devices: DEVICE.icon, chips: 'mdi:information-outline', buttons: 'mdi:gesture-tap-button' }[list], schema: { devices: DEV_PAGE, chips: CHIP_PAGE, buttons: BTN_PAGE }[list], def: { devices: DEVICE, chips: CHIP, buttons: {} }[list] };
+    return { list, i, title: item.name || this.L({ devices: 'Appareil', chips: 'Info', buttons: 'Bouton' }[list]) + ' ' + (i + 1), icon: item.icon || { devices: DEVICE.icon, chips: 'mdi:information-outline', buttons: 'mdi:gesture-tap-button' }[list], schema: { devices: DEV_PAGE, chips: CHIP_PAGE, buttons: BTN_PAGE }[list], def: { devices: DEVICE, chips: CHIP, buttons: {} }[list] };
   }
   raw(q) { return q.list ? this.c[q.list][q.i] : !q.path ? this.c : q.path.startsWith('inverters.') ? (this.c.inverters || [])[+q.path.slice(10)] || {} : this.c[q.path] || {}; }
   save(q, form) {
@@ -838,20 +1111,20 @@ class DeyeDualFlowCardEditor extends HTMLElement {
 
   draw() {
     const q = this.current(); if (this.page != null && !q) this.page = null;
-    const key = JSON.stringify([this.page ?? null, q ? 0 : [this.c.devices, this.c.chips, this.c.buttons]]);
+    const key = JSON.stringify([langOf(this.c, this._h), this.page ?? null, q ? 0 : [this.c.devices, this.c.chips, this.c.buttons]]);
     if (key !== this.key) { this.key = key; this.f = null; q ? this.drawPage(q) : this.drawMenu(); }
     if (q?.picks) this.marks();
     if (this.f && q) { this.f.hass = this._h; this.f.data = { ...toForm(q.schema, merge(q.def, this.raw(q))), ...(q.schema === COUNT ? { inverter_count: countOf(this.c) } : {}) }; }
   }
   drawMenu() {
     const line = (attr, icon, title, sub = '', tools = '') => `<div class="r"><button class="o" ${attr}><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${tools ? '' : '<ha-icon icon="mdi:chevron-right"></ha-icon>'}</button>${tools}</div>`;
-    const items = (key, icon, word) => (this.c[key] || []).map((d, i, a) => { const t = (n, ic, l, off) => `<button class="t" data-do="${n}" data-l="${key}" data-i="${i}" aria-label="${l}" title="${l}" ${off ? 'disabled' : ''}><ha-icon icon="${ic}"></ha-icon></button>`;
-      return line(`data-l="${key}" data-i="${i}"`, d.icon || icon, d.name || `${word} ${i + 1}`, key === 'devices' ? (d.side === 'home' ? 'Côté maison' : 'Côté réseau') : '', t('up', 'mdi:arrow-up', 'Monter', !i) + t('down', 'mdi:arrow-down', 'Descendre', i === a.length - 1) + t('copy', 'mdi:content-copy', 'Dupliquer') + t('del', 'mdi:delete-outline', 'Supprimer')); }).join('');
-    this.innerHTML = `<style>${EDITOR_CSS}</style><div class="ed"><h4>Carte</h4>${PAGES.slice(0, 4).map((p, i) => line(`data-p="${i}"`, p[2], p[1], i ? '' : String(countOf(this.c)))).join('')}<h4>Éléments</h4>${PAGES.map((p, i) => i < 4 || p[0].startsWith('inverters.') && +p[0].slice(10) >= countOf(this.c) ? '' : line(`data-p="${i}"`, p[2], p[0].startsWith('inverters.') ? (this.c.inverters || [])[+p[0].slice(10)]?.name || p[1] : p[1])).join('')}
-      <h4>Appareils</h4>${items('devices', DEVICE.icon, 'Appareil')}<button class="add" data-add="devices"><ha-icon icon="mdi:plus"></ha-icon>Ajouter un appareil</button><h4>Bandeau d’infos</h4>${items('chips', 'mdi:information-outline', 'Info')}<button class="add" data-add="chips"><ha-icon icon="mdi:plus"></ha-icon>Ajouter une info</button><h4>Boutons</h4>${items('buttons', 'mdi:gesture-tap-button', 'Bouton')}<button class="add" data-add="buttons"><ha-icon icon="mdi:plus"></ha-icon>Ajouter un bouton</button></div>`;
+    const items = (key, icon, word) => (this.c[key] || []).map((d, i, a) => { const t = (n, ic, l, off) => `<button class="t" data-do="${n}" data-l="${key}" data-i="${i}" aria-label="${esc(l)}" title="${esc(l)}" ${off ? 'disabled' : ''}><ha-icon icon="${ic}"></ha-icon></button>`;
+      return line(`data-l="${key}" data-i="${i}"`, d.icon || icon, d.name || `${this.L(word)} ${i + 1}`, key === 'devices' ? this.L(d.side === 'home' ? 'Côté maison' : 'Côté réseau') : '', t('up', 'mdi:arrow-up', this.L('Monter'), !i) + t('down', 'mdi:arrow-down', this.L('Descendre'), i === a.length - 1) + t('copy', 'mdi:content-copy', this.L('Dupliquer')) + t('del', 'mdi:delete-outline', this.L('Supprimer'))); }).join('');
+    this.innerHTML = `<style>${EDITOR_CSS}</style><div class="ed"><h4>${esc(this.L('Carte'))}</h4>${PAGES.slice(0, 5).map((p, i) => line(`data-p="${i}"`, p[2], this.L(p[1]), p[3] === COUNT ? String(countOf(this.c)) : p[3] === LANGUAGE ? LANGS[this.c.language] || `${this.L('Automatique')} (${LANGS[langOf(this.c, this._h)]})` : '')).join('')}<h4>${esc(this.L('Éléments'))}</h4>${PAGES.map((p, i) => i < 5 || p[0].startsWith('inverters.') && +p[0].slice(10) >= countOf(this.c) ? '' : line(`data-p="${i}"`, p[2], p[0].startsWith('inverters.') ? (this.c.inverters || [])[+p[0].slice(10)]?.name || p[1] : this.L(p[1]))).join('')}
+      <h4>${esc(this.L('Appareils'))}</h4>${items('devices', DEVICE.icon, 'Appareil')}<button class="add" data-add="devices"><ha-icon icon="mdi:plus"></ha-icon>${esc(this.L('Ajouter un appareil'))}</button><h4>${esc(this.L('Bandeau d’infos'))}</h4>${items('chips', 'mdi:information-outline', 'Info')}<button class="add" data-add="chips"><ha-icon icon="mdi:plus"></ha-icon>${esc(this.L('Ajouter une info'))}</button><h4>${esc(this.L('Boutons'))}</h4>${items('buttons', 'mdi:gesture-tap-button', 'Bouton')}<button class="add" data-add="buttons"><ha-icon icon="mdi:plus"></ha-icon>${esc(this.L('Ajouter un bouton'))}</button></div>`;
     this.firstElementChild.nextElementSibling.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return; const { p, l, i, add } = b.dataset, act = b.dataset.do;
-      if (p != null) this.go(+p); else if (add) { const n = (this.c[add] || []).length; this.list(add, a => a.push({ name: { devices: 'Appareil ', chips: 'Info ', buttons: 'Bouton ' }[add] + (n + 1) })); this.go([add, n]); }
+      if (p != null) this.go(+p); else if (add) { const n = (this.c[add] || []).length; this.list(add, a => a.push({ name: this.L({ devices: 'Appareil', chips: 'Info', buttons: 'Bouton' }[add]) + ' ' + (n + 1) })); this.go([add, n]); }
       else if (act) this.list(l, a => { const k = +i; if (act === 'del') a.splice(k, 1); else if (act === 'copy') a.splice(k + 1, 0, JSON.parse(JSON.stringify(a[k]))); else { const [x] = a.splice(k, 1); a.splice(k + (act === 'up' ? -1 : 1), 0, x); } });
       else if (l) this.go([l, +i]);
     });
@@ -861,13 +1134,13 @@ class DeyeDualFlowCardEditor extends HTMLElement {
     this.querySelectorAll('[data-g]').forEach(g => { g.hidden = !!hide[g.dataset.g]; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (b.dataset.k === 'mix' ? c.home.mix : c[b.dataset.k]))); });
   }
   drawPage(q) {
-    this.innerHTML = `<style>${EDITOR_CSS}</style><div class="ed"><div class="h"><button class="t" aria-label="Retour" title="Retour"><ha-icon icon="mdi:arrow-left"></ha-icon></button><ha-icon icon="${esc(q.icon)}"></ha-icon><b>${esc(q.title)}</b></div></div>`;
+    this.innerHTML = `<style>${EDITOR_CSS}</style><div class="ed"><div class="h"><button class="t" aria-label="${esc(this.L('Retour'))}" title="${esc(this.L('Retour'))}"><ha-icon icon="mdi:arrow-left"></ha-icon></button><ha-icon icon="${esc(q.icon)}"></ha-icon><b>${esc(q.title)}</b></div></div>`;
     this.querySelector('.h button').addEventListener('click', () => this.go(null));
     if (q.picks) {
-      const w = document.createElement('div'); w.innerHTML = q.picks.map(k => `<fieldset data-g="${k}"><legend>${PICKS[k][0]}</legend><div class="pk">${Object.entries(PICKS[k][1]).map(([v, [l, svg]]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="false"><svg viewBox="0 0 84 46" aria-hidden="true">${svg}</svg>${esc(l)}</button>`).join('')}</div></fieldset>`).join('');
+      const w = document.createElement('div'); w.innerHTML = q.picks.map(k => `<fieldset data-g="${k}"><legend>${esc(this.L(PICKS[k][0]))}</legend><div class="pk">${Object.entries(PICKS[k][1]).map(([v, [l, svg]]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="false"><svg viewBox="0 0 84 46" aria-hidden="true">${svg}</svg>${esc(this.L(l))}</button>`).join('')}</div></fieldset>`).join('');
       w.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const c = { ...this.c }, { k, v } = b.dataset; if (k === 'mix') { const h = { ...c.home }; if (v === DEFAULTS.home.mix) delete h.mix; else h.mix = v; if (Object.keys(h).length) c.home = h; else delete c.home; } else if (v === DEFAULTS[k]) delete c[k]; else c[k] = v; this.emit(c); this.draw(); }); this.querySelector('.ed').append(w);
     }
-    const f = this.f = document.createElement('ha-form'); f.schema = q.schema; f.computeLabel = s => s.title || LABELS[s.name] || s.name; f.computeHelper = s => HELP[s.name] || '';
+    const f = this.f = document.createElement('ha-form'); f.schema = trSchema(q.schema, langOf(this.c, this._h)); f.computeLabel = s => s.title || this.L(LABELS[s.name] || s.name); f.computeHelper = s => HELP[s.name] ? this.L(HELP[s.name]) : '';
     f.addEventListener('value-changed', ev => { ev.stopPropagation(); this.save(q, ev.detail.value); if (this.f === f) f.data = ev.detail.value; });
     this.querySelector('.ed').append(f);
   }
@@ -878,6 +1151,6 @@ const EDITOR_CSS = `.ed fieldset{border:0;padding:0;margin:0 0 18px}.ed legend{p
 .ed .add{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;color:var(--primary-color);font-weight:500}.ed .add ha-icon{color:inherit}.ed .h{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:17px}`;
 if (!customElements.get(TYPE + '-editor')) customElements.define(TYPE + '-editor', DeyeDualFlowCardEditor);
 if (!customElements.get(TYPE)) customElements.define(TYPE, DeyeDualFlowCard);
-(window.customCards = window.customCards || []).push({ type: TYPE, name: 'Deye Dual Flow Card', description: 'Flux d’énergie de 1 à 16 onduleurs Deye : réseau, solaire, batterie, maison et appareils', preview: true, documentationURL: 'https://github.com/AnAnAs57/deye-dual-flow-card' });
+(window.customCards = window.customCards || []).push({ type: TYPE, name: 'Deye Dual Flow Card', get description() { return tr('Flux d’énergie de 1 à 16 onduleurs Deye : réseau, solaire, batterie, maison et appareils', langOf(null, document.querySelector('home-assistant')?.hass)); }, preview: true, documentationURL: 'https://github.com/AnAnAs57/deye-dual-flow-card' });
 console.info(`%c ${TYPE} %c ${VERSION} `, 'background:#5b7fa6;color:#fff', 'background:#eee;color:#222');
 })();

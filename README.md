@@ -2,7 +2,7 @@
 
 Carte Home Assistant de flux d'énergie pour **1 à 16 onduleurs Deye** (deux en parallèle par défaut) : réseau, solaire, batterie, maison et appareils, avec les ports GRID et LOAD de chaque onduleur.
 
-- Éditeur visuel complet, en français, avec choix en images du style, de la disposition et de l'animation
+- Éditeur visuel complet, en 8 langues, avec choix en images du style, de la disposition et de l'animation
 - 13 styles, 5 dispositions, 4 animations de flux
 - Appareils, boutons et bandeau d'infos libres
 
@@ -65,6 +65,16 @@ home:
   ring: true
   mix: jauges  # aucun, pourcentages, pastilles, icones, liste, barre, jauges, anneaux, colonnes
 ```
+
+## Langues / Languages
+
+Français, English, Deutsch, Español, Italiano, Nederlands, Português, Polski.
+
+- **Automatique** : la carte et son éditeur suivent la langue de Home Assistant (anglais si elle n'est pas disponible).
+- **Manuel** : dans l'éditeur, **Langue**, ou en YAML `language: de` (`fr`, `en`, `de`, `es`, `it`, `nl`, `pt`, `pl`, ou `auto`).
+- Les noms que tu saisis toi-même ne sont pas traduits. GRID, LOAD, PV, BAT et GEN restent identiques, comme sur les onduleurs.
+
+*The card and its editor follow your Home Assistant language. Translation fixes are welcome: all texts are in the `WORDS` table of the card file.*
 
 ## De 1 à 16 onduleurs
 
